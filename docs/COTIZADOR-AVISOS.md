@@ -3,8 +3,16 @@
 **Proyecto:** tema WordPress `lapublicidad`  
 **Rama de trabajo:** `feature/cotizador-avisos`  
 **Fecha:** 3 de diciembre de 2026  
-**Estado:** documento de diseño. **Todavía no se ha programado nada.**  
+**Estado:** **aprobado**. La propuesta se aprobó con un cambio en el mínimo facturable (0,5 m²). Ya se puede implementar.  
 **Autor:** Ramiro Solarte Pérez (YiyeSP)
+
+> **Decisiones aprobadas el 3 de diciembre de 2026**
+>
+> - El desplegable de modalidades **reemplaza** la rejilla de botones. Todos los productos siguen disponibles.
+> - Se **reutilizan** las claves `cajaluminosa` y `letras3d`. No se crean productos duplicados.
+> - Diseño gráfico e instalación aparecen como **líneas informativas** en el resumen. No suman automáticamente.
+> - Se aprueban los supuestos **a a m**, con un solo cambio: el **mínimo facturable es 0,5 m²**, no 1 m².
+> - El mínimo de 0,5 m² se aplica a la base y a los cobros por m² (laminado y banner). No aplica al doble cara fijo.
 
 > Este documento es el primer entregable. Sirve para que apruebes el modelo de datos, el orden de cálculo, los supuestos y los casos de prueba antes de tocar PHP, JavaScript, CSS o la base de datos.
 >
@@ -101,7 +109,7 @@ Este es el JSON inicial propuesto. Se puede editar desde el panel. Los valores `
       "base": {
         "modo_cobro": "por_m2",
         "valor": 390000,
-        "minimo_facturable_m2": 1,
+        "minimo_facturable_m2": 0.5,
         "incluye": "100×100 cm, marco en tubo cuadrado, panaflex sin laminar, tubo LED, una cara"
       }
     },
@@ -609,7 +617,7 @@ El mismo orden se implementa en `lp_calcular` (PHP) y en `calc` / `calcAvanzado`
 
 ### 6.2. Cajas de luz
 
-1. **Área facturable:** `area_facturable = max(area_m2, 1)`. El mínimo de 1 m² es una propuesta (supuesto a).
+1. **Área facturable:** `area_facturable = max(area_m2, 0.5)`. El mínimo de 0,5 m² se aplica a la base y a las opciones por m² (supuesto a, aprobado con este ajuste).
 2. **Base:** `base = 390000 × area_facturable`.
 3. **Opciones aditivas**, en este orden:
    - Primero las `fijo` (ej. doble cara $60.000).
@@ -624,7 +632,7 @@ El mismo orden se implementa en `lp_calcular` (PHP) y en `calc` / `calcAvanzado`
 
 ```text
 área = 100 × 100 / 10000 = 1 m²
-área facturable = max(1, 1) = 1 m²
+área facturable = max(1, 0.5) = 1 m²
 base = 390.000 × 1 = 390.000
 opciones = 0
 total = 390.000 × 1 = 390.000
@@ -757,8 +765,8 @@ Estos son los casos que deben pasar en Node y en PHP. Los casos 1 a 10 (incluido
 | 9b | Vinilo | 100×100, cantidad 4, laminado mate | **$244.000** | Sin cambios. |
 | 9c | Pasacalle | 500×100, con refuerzo | **$187.000** | Sin cambios. |
 | 10 | Caja de luz | 100×100 con estructura “caja metálica” (pendiente) | **Sin cifra: “Requiere cotización con un asesor”** | No inventa precio. |
-| 11 | Caja de luz | 50×50, base | **$390.000** | Mínimo facturable de 1 m². |
-| 11b | Caja de luz | 50×50, panaflex laminado | **$420.000** | El mínimo también se aplica al laminado. |
+| 11 | Caja de luz | 50×50, base | **$195.000** | Área real 0,25 m² → mínimo facturable de 0,5 m² → $390.000 × 0,5. |
+| 11b | Caja de luz | 50×50, panaflex laminado | **$210.000** | El mínimo de 0,5 m² también se aplica al laminado: $195.000 + $15.000. |
 | 12 | Caja de luz | 200×100, base | **$780.000** | Precio lineal por m². |
 | 13 | Caja de luz | 100×100, banner laminado | **$410.000** | Banner −$10.000 + laminado +$30.000. |
 | 14 | Caja de luz | 100×100, panaflex laminado + doble cara | **$510.000** (si el laminado se cobra por cara) o **$480.000** (si se cobra una vez) | Supuesto b. |
@@ -872,25 +880,25 @@ Así el caso 9b sigue dando $244.000 y el cliente ve las tres opciones que pedis
 
 ---
 
-## 9. Supuestos que necesito que apruebes
+## 9. Supuestos aprobados
 
-No voy a decidir estos puntos por mi cuenta. Marca “sí” o “no” y, si es “no”, dime el valor o la regla.
+Estos puntos ya están decididos. Se dejan escritos para que el código y el documento digan lo mismo.
 
 ### 9.1. Los cinco que pediste
 
-**(a) Precio lineal por m² con mínimo de 1 m² en cajas de luz.**  
-Propuesta: la base es $390.000 por m²; si el aviso mide menos de 1 m², se cobra 1 m². El mínimo se aplica a la base y a los cobros por m² (laminado, banner), no al doble cara fijo.  
-Ejemplo: 50×50 = 0,25 m² → se cobra 1 m² → $390.000.
+**(a) Precio lineal por m² con mínimo de 0,5 m² en cajas de luz.**  
+**Aprobado con cambio.** La base es $390.000 por m²; si el aviso mide menos de 0,5 m², se cobra 0,5 m². El mínimo se aplica a la base y a los cobros por m² (laminado, banner), no al doble cara fijo.  
+Ejemplo: 50×50 = 0,25 m² → se cobra 0,5 m² → $195.000.
 
 **(b) Laminado con doble cara: ¿se cobra por cada cara?**  
-Propuesta: sí, por cada cara. Un aviso doble cara de 1 m² con laminado suma $30.000 × 2 = $60.000. Si prefieres cobrarlo una sola vez, el caso 14 sería $480.000 en lugar de $510.000.
+Aprobado: sí, por cada cara. Un aviso doble cara de 1 m² con laminado suma $30.000 × 2 = $60.000. El caso 14 da $510.000.
 
 **(c) Doble cara ×1,7 en letras: ¿sobre el total con estructura incluida?**  
-Propuesta: sí. El multiplicador se aplica después de sumar la estructura y las opciones, antes de multiplicar por la cantidad de trabajos.  
+Aprobado: sí. El multiplicador se aplica después de sumar la estructura y las opciones, antes de multiplicar por la cantidad de trabajos.  
 Ejemplo: 4 letras de 20 cm + caja acrílica = $700.000 → doble cara = $1.190.000.
 
 **(d) “Sin base”: ¿tiene descuento?**  
-No hay valor definido. Propuesta: queda **pendiente** hasta que me des un valor o una regla (por ejemplo, “restar $80.000” o “cotizar con asesor”). No voy a inventar un descuento.
+No hay valor definido. Aprobado: queda **pendiente** hasta que me des un valor o una regla (por ejemplo, “restar $80.000” o “cotizar con asesor”). No voy a inventar un descuento.
 
 **(e) Valores de las opciones pendientes.**  
 Quedan pendientes, sin inventar. La lista completa es:
@@ -899,31 +907,31 @@ Quedan pendientes, sin inventar. La lista completa es:
 - Vinilo: no hay pendientes nuevos; mate y brillante usan $25.000/m².
 Si me das los valores, los pongo en la configuración. Mientras no los tengas, el cotizador funciona y dice “Requiere cotización con un asesor”.
 
-### 9.2. Supuestos adicionales que también necesito confirmar
+### 9.2. Supuestos adicionales aprobados
 
 **(f) Medidas totales de las letras 3D.**  
-Propuesta: el ancho y alto totales sirven para validar y mostrar el aviso, pero **no** cambian el precio. El precio depende de la cantidad de letras y del alto de cada letra. Si quieres que las medidas totales también afecten el precio, dime cómo.
+Aprobado: el ancho y alto totales sirven para validar y mostrar el aviso, pero **no** cambian el precio. El precio depende de la cantidad de letras y del alto de cada letra.
 
 **(g) Cobros fijos por trabajo.**  
-Propuesta: el doble cara de cajas ($60.000), la caja acrílica ($200.000) y el alucobond ($200.000) se cobran por cada trabajo. Si la cantidad es 2, se cobran dos veces. ¿De acuerdo?
+Aprobado: el doble cara de cajas ($60.000), la caja acrílica ($200.000) y el alucobond ($200.000) se cobran por cada trabajo. Si la cantidad es 2, se cobran dos veces.
 
 **(h) Diseño e instalación.**  
-Propuesta: no suman automáticamente. El diseño es un sí/no que agrega una línea informativa al resumen. La instalación es una nota fija. Ninguno bloquea el total. ¿De acuerdo?
+Aprobado: no suman automáticamente. El diseño es un sí/no que agrega una línea informativa al resumen. La instalación es una línea informativa fija. Ninguno bloquea el total.
 
 **(i) Doble cara con banner.**  
-El valor de $60.000 está definido para “impresión de panaflex”. Propuesta: si la cara es banner, la doble cara queda pendiente hasta que definas el valor. Si prefieres que también sean $60.000, se quita la condición `pendiente_si`.
+El valor de $60.000 está definido para “impresión de panaflex”. Aprobado: si la cara es banner, la doble cara queda pendiente hasta que definas el valor.
 
 **(j) Estructuras exclusivas en letras.**  
-Propuesta: “caja 100 % acrílica” y “fondo de alucobond” son alternativas, no se suman. Si el cliente necesita las dos, se cotiza con un asesor. ¿De acuerdo?
+Aprobado: “caja 100 % acrílica” y “fondo de alucobond” son alternativas, no se suman. Si el cliente necesita las dos, se cotiza con un asesor.
 
 **(k) Precio por letra de 20 cm.**  
-Propuesta: los $125.000 por letra incluyen el bastidor de la configuración base. Si cambias la estructura, se suma el valor fijo de esa estructura. ¿De acuerdo?
+Aprobado: los $125.000 por letra incluyen el bastidor de la configuración base. Si cambias la estructura, se suma el valor fijo de esa estructura.
 
 **(l) IVA y otros impuestos.**  
-Hoy el cotizador no maneja IVA. Propuesta: no agregarlo en esta actividad; los precios son de referencia y el asesor confirma. ¿De acuerdo?
+Hoy el cotizador no maneja IVA. Aprobado: no agregarlo en esta actividad; los precios son de referencia y el asesor confirma.
 
 **(m) Límites de medidas.**  
-Propuesta: conservar los límites actuales, cajas de 40 a 300 cm por lado y letras de 20 a 300 cm en el aviso total. El alto de cada letra puede ir de 10 a 300 cm, pero los escalones de precio solo están definidos hasta 20 cm. Los límites se pueden editar en la configuración. ¿De acuerdo?
+Aprobado: conservar los límites actuales, cajas de 40 a 300 cm por lado y letras de 20 a 300 cm en el aviso total. El alto de cada letra puede ir de 10 a 300 cm, pero los escalones de precio solo están definidos hasta 20 cm. Los límites se pueden editar en la configuración.
 
 ---
 
@@ -992,17 +1000,17 @@ Cuando apruebes los supuestos, trabajo en la rama `feature/cotizador-avisos` con
 
 ---
 
-## 12. Lo que necesito de ti para seguir
+## 12. Respuestas aprobadas
 
-Responde, por favor:
+El 3 de diciembre de 2026 quedaron aprobadas estas respuestas:
 
-1. ¿Apruebas los supuestos **a, b, c, d y e**? Si alguno cambia, dime el valor o la regla.
-2. ¿Apruebas los supuestos adicionales **f a l**?
-3. ¿Reutilizamos las claves `cajaluminosa` y `letras3d` (recomendado) o prefieres claves nuevas?
-4. ¿El desplegable de modalidades puede reemplazar la rejilla de botones actual? Todos los productos siguen ahí, solo cambia la forma de elegirlos.
-5. ¿Quieres que el diseño y la instalación aparezcan como líneas informativas en el resumen, o prefieres que solo salga una nota al final?
+1. Supuestos **a, b, c, d y e**: aprobados, con el cambio del mínimo facturable a **0,5 m²**.
+2. Supuestos adicionales **f a m**: aprobados tal como están escritos.
+3. Claves `cajaluminosa` y `letras3d`: se reutilizan.
+4. El desplegable de modalidades **reemplaza** la rejilla de botones actual.
+5. Diseño e instalación: **líneas informativas** en el resumen.
 
-Con tus respuestas empiezo por el commit 2. Hasta entonces, **no he tocado PHP, JavaScript, CSS ni la base de datos**: solo creé este documento y la rama de trabajo.
+Con esto empieza la implementación por el commit 2.
 
 ---
 
