@@ -203,5 +203,16 @@ $letras_sin_medidas = !empty($r['ok']) && 500000 === (isset($r['total']) ? $r['t
 echo $letras_sin_medidas ? "OK   Letras 3D sin ancho/alto del aviso\n" : "FAIL Letras 3D exige medidas que no usa\n";
 $letras_sin_medidas ? $ok++ : $fail++;
 
+/* El resumen y el detalle guardado describen el desglose y los pendientes. */
+$r = lp_calcular(array('producto' => 'cajaluminosa', 'ancho' => 100, 'alto' => 100, 'cantidad' => 1, 'opciones' => lp_test_aviso_op(array('estructura_caja' => 'caja_metalica'))));
+$resumen = lp_resumen_texto($r);
+$resumen_ok = false !== strpos($resumen, 'Requiere cotización con un asesor') && false !== strpos($resumen, 'Pendiente:');
+$detalle = lp_detalle_texto(json_encode($r, JSON_UNESCAPED_UNICODE));
+$detalle_ok = false !== strpos($detalle, 'Caja metálica') && false !== strpos($detalle, 'Requiere cotización con un asesor');
+echo $resumen_ok ? "OK   El resumen avisa cuando falta cotizar\n" : "FAIL El resumen no avisa el pendiente\n";
+$resumen_ok ? $ok++ : $fail++;
+echo $detalle_ok ? "OK   El detalle guardado se puede leer\n" : "FAIL El detalle guardado no se puede leer\n";
+$detalle_ok ? $ok++ : $fail++;
+
 echo "\nResultado: {$ok} OK, {$fail} FAIL\n";
 exit($fail ? 1 : 0);

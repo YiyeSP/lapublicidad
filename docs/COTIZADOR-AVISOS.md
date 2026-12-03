@@ -962,13 +962,13 @@ Si algo falla, se muestra el error exacto y **no se guarda**. La configuración 
 
 ### 10.2. Migración de la base de datos
 
-- Se agrega `detalle longtext NOT NULL` a `wp_lp_cotizaciones` en `lp_install_db()`.
-- Se sube `LP_VERSION` (hoy `1.0.7` → `1.0.8`) para que `lp_maybe_install_db()` ejecute `dbDelta` y agregue la columna sin borrar datos.
-- Las filas viejas quedan con `detalle` vacío. El panel muestra “—”.
+- Se agrega `detalle longtext NULL` a `wp_lp_cotizaciones` en `lp_install_db()`.
+- Se sube `LP_VERSION` (hoy `1.0.7` → `1.0.9`) para que `lp_maybe_install_db()` ejecute `dbDelta` y agregue la columna sin borrar datos.
+- Las filas viejas quedan con `detalle` vacío y el panel no muestra el desglose; el resto de la información sigue visible.
 - Si el `INSERT` falla porque la columna aún no existe, se ejecuta la instalación una vez y se reintenta. Así una actualización no deja cotizaciones sin guardar.
 - No se renombra ni se borra ninguna columna existente.
 - El `detalle` guarda: versión de configuración, modalidad, medidas, opciones elegidas, líneas de cobro, subtotal, multiplicador, total, bandera de pendiente y avisos.
-- En el panel de cotizaciones, si `detalle.requiere_cotizacion` es `true`, se muestra **“Requiere cotización”** en lugar de `$0`. El asesor ve la lista de motivos pendientes.
+- En el panel de cotizaciones, si `detalle.requiere_cotizacion` es `true`, se muestra **“A cotizar”** en lugar de `$0`. El asesor ve la lista de motivos pendientes dentro del desglose.
 
 ### 10.3. Seguridad
 

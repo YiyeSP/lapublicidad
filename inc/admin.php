@@ -35,6 +35,11 @@ function lp_page_cotizaciones() {
 				<tr><td colspan="11">Todavía no hay cotizaciones.</td></tr>
 			<?php else : ?>
 				<?php foreach ( $rows as $r ) : ?>
+					<?php
+					$detalle = json_decode( (string) ( isset( $r->detalle ) ? $r->detalle : '' ), true );
+					$pend    = is_array( $detalle ) && ! empty( $detalle['requiere_cotizacion'] );
+					$desglo  = lp_detalle_texto( $detalle );
+					?>
 					<tr>
 						<td><?php echo (int) $r->id; ?></td>
 						<td><?php echo esc_html( $r->creado ); ?></td>
@@ -44,9 +49,13 @@ function lp_page_cotizaciones() {
 							<?php if ( $r->documento ) : ?><br>Doc: <?php echo esc_html( $r->documento ); ?><?php endif; ?>
 							<?php if ( $r->ciudad ) : ?><br><?php echo esc_html( $r->ciudad ); ?><?php endif; ?></td>
 						<td><a href="<?php echo esc_url( 'https://wa.me/57' . $r->whatsapp ); ?>" target="_blank" rel="noopener"><?php echo esc_html( $r->whatsapp ); ?></a></td>
-						<td><?php echo esc_html( $r->producto ); ?><br><small><?php echo nl2br( esc_html( $r->resumen ) ); ?></small></td>
+						<td><?php echo esc_html( $r->producto ); ?><br><small><?php echo nl2br( esc_html( $r->resumen ) ); ?></small>
+							<?php if ( '' !== $desglo ) : ?>
+								<details><summary>Desglose del cálculo</summary><pre style="white-space:pre-wrap;margin:6px 0 0;font-size:11px;line-height:1.5;"><?php echo esc_html( $desglo ); ?></pre></details>
+							<?php endif; ?>
+						</td>
 						<td><?php echo (int) $r->cantidad; ?></td>
-						<td><?php echo esc_html( lp_money( $r->total ) ); ?></td>
+						<td><?php echo $pend ? 'A cotizar' : esc_html( lp_money( $r->total ) ); ?></td>
 						<td><?php echo esc_html( $r->codigo ); ?></td>
 						<td><?php echo esc_html( $r->estado ); ?></td>
 						<td>
@@ -97,7 +106,7 @@ function lp_action_csv() {
 	header( 'Content-Disposition: attachment; filename=cotizaciones-lapublicidad-' . gmdate( 'Y-m-d' ) . '.csv' );
 	$out = fopen( 'php://output', 'w' );
 	fwrite( $out, "\xEF\xBB\xBF" );
-	fputcsv( $out, array( 'id', 'fecha', 'tipo', 'nombre', 'whatsapp', 'correo', 'documento', 'ciudad', 'producto', 'resumen', 'cantidad', 'total', 'codigo', 'estado' ) );
+	fputcsv( $out, array( 'id', 'fecha', 'tipo', 'nombre', 'whatsapp', 'correo', 'documento', 'ciudad', 'producto', 'resumen', 'detalle', 'cantidad', 'total', 'codigo', 'estado' ) );
 	foreach ( $rows as $r ) {
 		fputcsv(
 			$out,
@@ -112,6 +121,7 @@ function lp_action_csv() {
 				lp_csv_cell( $r['ciudad'] ),
 				lp_csv_cell( $r['producto'] ),
 				lp_csv_cell( $r['resumen'] ),
+				lp_csv_cell( lp_detalle_texto( isset( $r['detalle'] ) ? $r['detalle'] : '' ) ),
 				$r['cantidad'],
 				$r['total'],
 				$r['codigo'],

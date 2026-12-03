@@ -363,6 +363,13 @@ function lp_calcular( $in ) {
 	);
 }
 
+function lp_cotizacion_money( $n ) {
+	if ( function_exists( 'lp_money' ) ) {
+		return lp_money( $n );
+	}
+	return '$' . number_format( (float) $n, 0, ',', '.' );
+}
+
 function lp_resumen_texto( $c ) {
 	$l   = array();
 	$l[] = 'Producto: ' . $c['producto'];
@@ -376,6 +383,20 @@ function lp_resumen_texto( $c ) {
 		$l[] = 'Material: ' . $c['material'];
 	}
 	$l[] = 'Cantidad: ' . $c['cantidad'];
+	if ( ! empty( $c['avanzado'] ) && ! empty( $c['lineas'] ) ) {
+		foreach ( $c['lineas'] as $linea ) {
+			$l[] = 'Concepto: ' . $linea['concepto'] . ' = ' . lp_cotizacion_money( $linea['valor'] ) . ' COP';
+		}
+	}
+	if ( ! empty( $c['avanzado'] ) && ! empty( $c['multiplicador'] ) && abs( (float) $c['multiplicador'] - 1 ) > 0.000001 ) {
+		$l[] = 'Multiplicador: ×' . str_replace( '.', ',', (string) $c['multiplicador'] );
+	}
+	if ( ! empty( $c['requiere_cotizacion'] ) ) {
+		$l[] = 'Estado: Requiere cotización con un asesor';
+		if ( ! empty( $c['motivos_pendiente'] ) ) {
+			$l[] = 'Pendiente: ' . implode( ', ', $c['motivos_pendiente'] );
+		}
+	}
 	if ( ! empty( $c['diseno'] ) ) {
 		$l[] = 'Incluye diseño gráfico';
 	}
@@ -384,6 +405,44 @@ function lp_resumen_texto( $c ) {
 	}
 	if ( ! empty( $c['pct_vol'] ) ) {
 		$l[] = 'Descuento por volumen: ' . $c['pct_vol'] . ' %';
+	}
+	if ( ! empty( $c['avisos'] ) ) {
+		foreach ( $c['avisos'] as $aviso ) {
+			$l[] = 'Aviso: ' . $aviso;
+		}
+	}
+	return implode( "\n", $l );
+}
+
+/**
+ * Convierte el detalle guardado (JSON) en texto legible para el panel y el CSV.
+ *
+ * @param string|array $detalle JSON o arreglo del cálculo.
+ * @return string
+ */
+function lp_detalle_texto( $detalle ) {
+	if ( is_string( $detalle ) ) {
+		$detalle = json_decode( $detalle, true );
+	}
+	if ( ! is_array( $detalle ) ) {
+		return '';
+	}
+	$l = array();
+	if ( ! empty( $detalle['lineas'] ) && is_array( $detalle['lineas'] ) ) {
+		foreach ( $detalle['lineas'] as $linea ) {
+			$l[] = $linea['concepto'] . ': ' . lp_cotizacion_money( $linea['valor'] ) . ' COP';
+		}
+	}
+	if ( ! empty( $detalle['requiere_cotizacion'] ) ) {
+		$l[] = 'Requiere cotización con un asesor';
+		if ( ! empty( $detalle['motivos_pendiente'] ) ) {
+			$l[] = 'Pendiente: ' . implode( ', ', $detalle['motivos_pendiente'] );
+		}
+	}
+	if ( ! empty( $detalle['avisos'] ) && is_array( $detalle['avisos'] ) ) {
+		foreach ( $detalle['avisos'] as $aviso ) {
+			$l[] = 'Aviso: ' . $aviso;
+		}
 	}
 	return implode( "\n", $l );
 }
@@ -444,6 +503,7 @@ function lp_install_db() {
   ciudad varchar(80) NOT NULL DEFAULT '',
   producto varchar(120) NOT NULL,
   resumen text NOT NULL,
+  detalle longtext NULL,
   cantidad int(11) NOT NULL DEFAULT 1,
   total bigint(20) NOT NULL DEFAULT 0,
   codigo varchar(20) NOT NULL DEFAULT '',
@@ -555,13 +615,17 @@ function lp_ajax_guardar() {
 		wp_send_json_error( array( 'message' => 'Revisa los campos marcados.', 'errors' => $errors ) );
 	}
 
-	$total          = (int) $calc['total'];
+	$pendiente      = ! empty( $calc['requiere_cotizacion'] ) || ( array_key_exists( 'total', $calc ) && null === $calc['total'] );
+	$total          = ( ! $pendiente && isset( $calc['total'] ) ) ? (int) $calc['total'] : 0;
 	$total_original = $total;
 	$descuento_web  = 0;
+	$aviso_codigo   = '';
 	$codigo         = isset( $post['codigo'] ) ? strtoupper( preg_replace( '/[^A-Za-z0-9\-]/', '', $post['codigo'] ) ) : '';
 	$t_desc         = $wpdb->prefix . 'lp_descuentos';
 	$row            = null;
-	if ( '' !== $codigo ) {
+	if ( '' !== $codigo && $pendiente ) {
+		$aviso_codigo = 'Tu cotización requiere un asesor, así que el código de descuento no se aplicó todavía.';
+	} elseif ( '' !== $codigo ) {
 		$row = $wpdb->get_row(
 			$wpdb->prepare(
 				"SELECT * FROM $t_desc WHERE codigo = %s AND whatsapp = %s AND usado = 0 AND expira >= %s",
@@ -583,25 +647,30 @@ function lp_ajax_guardar() {
 	}
 
 	$resumen = lp_resumen_texto( $calc );
-	$ok      = $wpdb->insert(
-		$wpdb->prefix . 'lp_cotizaciones',
-		array(
-			'creado'    => current_time( 'mysql' ),
-			'tipo'      => $tipo,
-			'nombre'    => $nombre,
-			'whatsapp'  => $wa,
-			'correo'    => $correo,
-			'documento' => $documento,
-			'ciudad'    => $ciudad,
-			'producto'  => $calc['producto'],
-			'resumen'   => $resumen,
-			'cantidad'  => $calc['cantidad'],
-			'total'     => $total,
-			'codigo'    => $row ? $codigo : '',
-			'estado'    => 'nueva',
-		),
-		array( '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%d', '%d', '%s', '%s' )
+	$tabla_cot = $wpdb->prefix . 'lp_cotizaciones';
+	$datos_cot = array(
+		'creado'    => current_time( 'mysql' ),
+		'tipo'      => $tipo,
+		'nombre'    => $nombre,
+		'whatsapp'  => $wa,
+		'correo'    => $correo,
+		'documento' => $documento,
+		'ciudad'    => $ciudad,
+		'producto'  => $calc['producto'],
+		'resumen'   => $resumen,
+		'detalle'   => wp_json_encode( $calc, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ),
+		'cantidad'  => $calc['cantidad'],
+		'total'     => $total,
+		'codigo'    => $row ? $codigo : '',
+		'estado'    => 'nueva',
 	);
+	$formatos_cot = array( '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%d', '%d', '%s', '%s' );
+	$ok = $wpdb->insert( $tabla_cot, $datos_cot, $formatos_cot );
+	if ( false === $ok && false !== strpos( (string) $wpdb->last_error, 'detalle' ) ) {
+		/* La columna nueva aún no existe en una instalación vieja: se crea y se reintenta una vez. */
+		lp_install_db();
+		$ok = $wpdb->insert( $tabla_cot, $datos_cot, $formatos_cot );
+	}
 	if ( false === $ok ) {
 		wp_send_json_error( array( 'message' => 'No pudimos guardar tu cotización. Intenta de nuevo.' ) );
 	}
@@ -611,7 +680,9 @@ function lp_ajax_guardar() {
 	}
 
 	$msg  = 'Hola, soy ' . $nombre . '. Solicito cotización ' . ( 'formal' === $tipo ? 'formal ' : '' ) . '#' . $id . " de LA PUBLICIDAD:\n" . $resumen . "\n";
-	if ( ! empty( $calc['revision'] ) ) {
+	if ( $pendiente ) {
+		$msg .= 'Valor: requiere cotización con un asesor.';
+	} elseif ( ! empty( $calc['revision'] ) ) {
 		$msg .= 'Valor: pendiente de revisión técnica por un asesor.';
 	} else {
 		$msg .= 'Total estimado: ' . lp_money( $total ) . ' COP (precio sujeto a verificación).';
@@ -619,15 +690,20 @@ function lp_ajax_guardar() {
 	if ( $row ) {
 		$msg .= "\nCódigo de descuento web aplicado: " . $codigo . ' (10 %).';
 	}
+	if ( function_exists( 'lp_cotizador_avisos_aviso' ) ) {
+		$msg .= "\n\n" . lp_cotizador_avisos_aviso();
+	}
 
 	wp_send_json_success(
 		array(
-			'id'             => $id,
-			'total'          => $total,
-			'total_original' => $total_original,
-			'descuento_web'  => $descuento_web,
-			'resumen'        => $resumen,
-			'whatsapp_url'   => lp_wa_link( $msg ),
+			'id'                  => $id,
+			'total'               => $total,
+			'total_original'      => $total_original,
+			'descuento_web'       => $descuento_web,
+			'requiere_cotizacion' => $pendiente,
+			'aviso'               => $aviso_codigo,
+			'resumen'             => $resumen,
+			'whatsapp_url'        => lp_wa_link( $msg ),
 		)
 	);
 }

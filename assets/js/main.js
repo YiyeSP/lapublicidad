@@ -723,6 +723,8 @@
         } else {
           result.appendChild(el('p', '', 'Valor: pendiente de cotización con un asesor.'));
         }
+        if (d2.aviso) { result.appendChild(el('p', 'lap-note', d2.aviso)); }
+        result.appendChild(el('p', 'lap-note', avisoTexto()));
         result.appendChild(el('pre', '', d2.resumen));
         var a = el('a', 'lap-btn lap-btn--green lap-btn--block', 'Enviar por WhatsApp');
         a.href = d2.whatsapp_url;
