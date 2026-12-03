@@ -210,7 +210,10 @@ function lp_sc_cotizador() {
 	?>
 	<div class="lap-cot" data-lap-cotizador>
 		<div class="lap-cot__main">
-			<section class="lap-panel" data-step="producto"><h3><span>1.</span> Producto</h3><div class="lap-opts" data-role="productos"></div><button type="button" class="lap-more-products" data-role="mas-productos" hidden>Ver más productos</button></section>
+			<section class="lap-panel" data-step="producto"><h3><span>1.</span> Producto</h3>
+				<div class="lap-select"><label for="lap-producto">Elige el producto</label><select id="lap-producto" data-role="producto"></select></div>
+				<button type="button" class="lap-more-products" data-role="mas-productos" hidden>Ver más productos</button>
+			</section>
 			<section class="lap-panel" data-step="medidas"><h3><span>2.</span> Medidas</h3>
 				<div class="lap-opts" data-role="medidas"></div>
 				<div class="lap-custom" data-role="custom" hidden>
@@ -219,6 +222,7 @@ function lp_sc_cotizador() {
 					<p class="lap-hint" data-role="limites"></p>
 				</div>
 			</section>
+			<section class="lap-panel" data-step="avanzado" hidden><h3><span>3.</span> Opciones del aviso</h3><div class="lap-avanzado" data-role="avanzado"></div></section>
 			<section class="lap-panel" data-step="material"><h3><span>3.</span> Material</h3><div class="lap-opts" data-role="materiales"></div></section>
 			<section class="lap-panel" data-step="diseno"><h3><span>4.</span> Diseño gráfico</h3>
 				<label class="lap-switch"><input type="checkbox" data-role="diseno"><span class="lap-switch__ui" aria-hidden="true"></span><span data-role="diseno-texto">Incluir diseño gráfico</span></label>
@@ -233,6 +237,7 @@ function lp_sc_cotizador() {
 			<div class="lap-panel lap-panel--sticky">
 				<h3>Tu cotización</h3>
 				<dl class="lap-sum" data-role="resumen"></dl>
+				<ul class="lap-sum__avisos" data-role="avisos" hidden></ul>
 				<p class="lap-error" data-role="error" role="alert" hidden></p>
 				<div class="lap-total"><span>TOTAL</span><strong data-role="total">$0</strong><small data-role="total-ref"></small></div>
 				<p class="lap-note" data-role="nota"></p>

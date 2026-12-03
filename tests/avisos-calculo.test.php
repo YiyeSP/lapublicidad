@@ -198,5 +198,10 @@ $sin_diseno = empty($r['avisos']) || false === strpos(implode(' ', $r['avisos'])
 echo $sin_diseno ? "OK   17c. Sin diseño no aparece el aviso\n" : "FAIL 17c. Aparece diseño sin marcarlo\n";
 $sin_diseno ? $ok++ : $fail++;
 
+$r = lp_calcular(array('producto' => 'letras3d', 'cantidad' => 1, 'cantidad_letras' => 4, 'alto_letras_cm' => 20, 'opciones' => lp_test_letras_op()));
+$letras_sin_medidas = !empty($r['ok']) && 500000 === (isset($r['total']) ? $r['total'] : null) && '' === $r['medidas'] && 0 === $r['area'];
+echo $letras_sin_medidas ? "OK   Letras 3D sin ancho/alto del aviso\n" : "FAIL Letras 3D exige medidas que no usa\n";
+$letras_sin_medidas ? $ok++ : $fail++;
+
 echo "\nResultado: {$ok} OK, {$fail} FAIL\n";
 exit($fail ? 1 : 0);

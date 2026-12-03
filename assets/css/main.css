@@ -256,6 +256,27 @@ a.lap-card:hover .lap-card__media img { transform: scale(1.05); }
 .lap-opt:hover { border-color: rgba(160,249,0,.6); }
 .lap-opt.is-active, .lap-opt[aria-pressed="true"] { border-color: var(--lp-green); background: rgba(160,249,0,.14); color: var(--lp-green); }
 .lap-opt small { display: block; color: var(--lp-soft); font-size: 12px; }
+.lap-select { display: grid; gap: 6px; }
+.lap-select label { font-size: 13px; font-weight: 600; color: rgba(255,255,255,.85); }
+.lap-select select {
+  width: 100%; min-height: 50px; padding: 10px 42px 10px 14px; border-radius: 10px;
+  border: 1px solid rgba(255,255,255,.18); background-color: rgba(0,0,0,.35); color: #fff;
+  font: 600 15px var(--lp-body); cursor: pointer; appearance: none; -webkit-appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, var(--lp-green) 50%), linear-gradient(135deg, var(--lp-green) 50%, transparent 50%);
+  background-position: calc(100% - 21px) 50%, calc(100% - 15px) 50%;
+  background-size: 6px 6px, 6px 6px; background-repeat: no-repeat;
+}
+.lap-select select:hover { border-color: rgba(160,249,0,.6); }
+.lap-select select:focus { border-color: var(--lp-green); outline: none; box-shadow: 0 0 0 3px rgba(160,249,0,.2); }
+.lap-select select option { background: var(--lp-surface); color: #fff; }
+.lap-avanzado { display: grid; gap: 20px; }
+.lap-aviso-grupo { display: grid; gap: 10px; }
+.lap-aviso-titulo { margin: 0; font-size: 14px; font-weight: 700; color: rgba(255,255,255,.9); }
+.lap-aviso-campos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.lap-aviso-precio { display: block; color: var(--lp-soft); font-size: 12px; margin-top: 2px; }
+.lap-sum__avisos { margin: 0 0 12px; padding: 10px 12px; list-style: none; display: grid; gap: 6px; border-left: 2px solid rgba(160,249,0,.5); background: rgba(160,249,0,.05); border-radius: 6px; font-size: 12px; color: var(--lp-soft); }
+.lap-sum__avisos[hidden] { display: none; }
+@media (max-width: 520px) { .lap-aviso-campos { grid-template-columns: 1fr; } }
 .lap-custom { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
 .lap-custom[hidden] { display: none; }
 .lap-hint { grid-column: 1 / -1; margin: 0; font-size: 13px; color: var(--lp-soft); }

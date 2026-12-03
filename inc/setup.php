@@ -96,7 +96,8 @@ function lp_enqueue() {
 	}
 	wp_enqueue_style( 'lp-main', lp_asset( 'css/main.css' ), array( 'lp-fonts' ), LP_VERSION );
 	wp_enqueue_style( 'lp-elementor-kit', lp_asset( 'css/elementor-kit.css' ), array( 'lp-main' ), LP_VERSION );
-	wp_enqueue_script( 'lp-main', lp_asset( 'js/main.js' ), array(), LP_VERSION, true );
+	wp_enqueue_script( 'lp-avisos-calc', lp_asset( 'js/cotizador-avisos.js' ), array(), LP_VERSION, true );
+	wp_enqueue_script( 'lp-main', lp_asset( 'js/main.js' ), array( 'lp-avisos-calc' ), LP_VERSION, true );
 	wp_localize_script(
 		'lp-main',
 		'LP',
@@ -104,6 +105,7 @@ function lp_enqueue() {
 			'ajax'     => admin_url( 'admin-ajax.php' ),
 			'nonce'    => wp_create_nonce( 'lp_nonce' ),
 			'precios'  => function_exists( 'lp_get_precios' ) ? lp_get_precios() : array(),
+			'avisos'   => function_exists( 'lp_get_cotizador_avisos' ) ? lp_get_cotizador_avisos() : array(),
 			'whatsapp' => lp_wa_digits(),
 			'vigencia' => lp_opt( 'vigencia' ),
 			'home'     => home_url( '/' ),

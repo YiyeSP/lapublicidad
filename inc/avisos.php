@@ -260,15 +260,19 @@ function lp_calcular_avanzado( $in, $cfg, $modalidad ) {
 	$lim    = isset( $modalidad['limites_cm'] ) ? array_values( $modalidad['limites_cm'] ) : array( 1, 10000 );
 	$lmin   = (float) $lim[0];
 	$lmax   = (float) $lim[1];
+	$es_letras = ( 'letras_3d' === $motor );
 
-	if ( $ancho <= 0 || $alto <= 0 ) {
-		return array( 'ok' => false, 'error' => 'Ingresa el ancho y el alto.' );
-	}
-	if ( $ancho < $lmin || $ancho > $lmax || $alto < $lmin || $alto > $lmax ) {
-		return array( 'ok' => false, 'error' => 'Cada lado debe medir entre ' . $lmin . ' y ' . $lmax . ' cm.' );
+	/* Las letras 3D se cobran por letra: no usan ancho ni alto del aviso. */
+	if ( ! $es_letras ) {
+		if ( $ancho <= 0 || $alto <= 0 ) {
+			return array( 'ok' => false, 'error' => 'Ingresa el ancho y el alto.' );
+		}
+		if ( $ancho < $lmin || $ancho > $lmax || $alto < $lmin || $alto > $lmax ) {
+			return array( 'ok' => false, 'error' => 'Cada lado debe medir entre ' . $lmin . ' y ' . $lmax . ' cm.' );
+		}
 	}
 
-	$area  = ( $ancho * $alto ) / 10000;
+	$area  = $es_letras ? 0 : ( $ancho * $alto ) / 10000;
 	$doble = lp_aviso_doble_cara( $in );
 	$grupos = lp_aviso_grupos_de( $cfg, $key );
 
@@ -446,7 +450,7 @@ function lp_calcular_avanzado( $in, $cfg, $modalidad ) {
 		'avanzado'            => true,
 		'motor'               => $motor,
 		'producto'            => $modalidad['etiqueta'],
-		'medidas'             => $ancho . ' × ' . $alto . ' cm',
+		'medidas'             => $es_letras ? '' : $ancho . ' × ' . $alto . ' cm',
 		'material'            => '',
 		'diseno'              => ! empty( $in['diseno'] ),
 		'area'                => $area,

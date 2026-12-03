@@ -218,121 +218,327 @@
     var precios = LPD.precios || {};
     var keys = Object.keys(precios);
     if (!keys.length) { return; }
+    var avisosCfg = (LPD.avisos && LPD.avisos.modalidades) ? LPD.avisos : null;
+    var Motor = window.LPAvisosCalc || null;
     var q = function (r) { return $('[data-role="' + r + '"]', root); };
-    var S = { key: keys[0], medida: 0, custom: false, ancho: '', alto: '', material: '', diseno: false, acabados: [], acabadosMetros: {}, cantidad: 1, tab: 'rapida', showAllProducts: false };
-    var last = null;
     var secs = {
-      medidas: $('[data-step="medidas"]', root), material: $('[data-step="material"]', root),
+      medidas: $('[data-step="medidas"]', root), avanzado: $('[data-step="avanzado"]', root),
+      material: $('[data-step="material"]', root),
       diseno: $('[data-step="diseno"]', root), acabados: $('[data-step="acabados"]', root)
     };
+    var productos = ordenProductos();
+    var S = {
+      key: productos[0] || keys[0], medida: 0, custom: false, ancho: '', alto: '',
+      material: '', diseno: false, acabados: [], acabadosMetros: {}, cantidad: 1,
+      tab: 'rapida', opciones: {}, campos: {}, doble: false
+    };
+    var last = null;
 
     function prod() { return precios[S.key]; }
-
-    var moreBtn = q('mas-productos');
-    if (moreBtn) {
-      moreBtn.addEventListener('click', function () { S.showAllProducts = !S.showAllProducts; buildProductos(); });
+    function modDe(k) { return (Motor && avisosCfg) ? Motor.modalidad(avisosCfg, k) : null; }
+    function esAvanzado(k) { var m = modDe(k); return !!(Motor && m && Motor.esAvanzado(m.motor)); }
+    function avisoTexto() {
+      var t = (avisosCfg && avisosCfg.textos) || {};
+      return t.aviso || 'Estos precios son de referencia: pueden variar y necesitan verificación por parte de un asesor antes de producir.';
     }
-    function buildProductos() {
-      var box = q('productos'); box.textContent = '';
-      var limit = 6;
-      var showAll = !!S.showAllProducts;
-      keys.forEach(function (k, i) {
-        if (!showAll && i >= limit && k !== S.key) { return; }
-        var b = el('button', 'lap-opt', precios[k].nombre);
-        b.type = 'button'; b.setAttribute('aria-pressed', k === S.key ? 'true' : 'false');
-        b.addEventListener('click', function () { select(k); });
-        box.appendChild(b);
-      });
-      var more = q('mas-productos');
-      if (more) {
-        var needsToggle = keys.length > limit;
-        more.hidden = !needsToggle;
-        more.textContent = showAll ? 'Ver menos productos' : 'Ver más productos';
+    function textoPendiente() {
+      var t = (avisosCfg && avisosCfg.textos) || {};
+      return t.pendiente || 'Requiere cotización con un asesor.';
+    }
+    function ordenProductos() {
+      var salida = [];
+      if (avisosCfg && Array.isArray(avisosCfg.modalidades)) {
+        avisosCfg.modalidades.slice().sort(function (a, b) { return Number(a.orden) - Number(b.orden); }).forEach(function (m) {
+          if (m && m.id && precios[m.id] && salida.indexOf(m.id) === -1) { salida.push(m.id); }
+        });
       }
+      keys.forEach(function (k) { if (salida.indexOf(k) === -1) { salida.push(k); } });
+      return salida;
     }
+    function campoDe(mod, id) {
+      var campos = (mod && mod.campos) || [];
+      for (var i = 0; i < campos.length; i++) {
+        if (campos[i].id === id) { return campos[i]; }
+      }
+      return null;
+    }
+    function descripcionOpcion(o) {
+      if (!o) { return ''; }
+      if (o.modo_cobro === 'pendiente') { return 'Requiere cotización con un asesor'; }
+      if (o.modo_cobro === 'incluido') { return 'Incluido'; }
+      if (o.modo_cobro === 'multiplicador') { return '×' + o.valor; }
+      if (o.modo_cobro === 'porcentaje') { return o.valor + ' %'; }
+      var v = Number(o.valor) || 0;
+      var txt = (v < 0 ? '−' : '+') + money(Math.abs(v));
+      if (o.modo_cobro === 'por_m2') {
+        txt += ' por m²';
+        if (o.por_cara) { txt += ' por cara'; }
+      } else if (o.modo_cobro === 'fijo') {
+        txt += ' por trabajo';
+      } else if (o.modo_cobro === 'por_letra') {
+        txt += ' por letra';
+      }
+      return txt;
+    }
+    function initAvanzado(k) {
+      S.opciones = {}; S.campos = {}; S.doble = false;
+      var mod = modDe(k);
+      if (!mod || !Motor) { return; }
+      Motor.gruposDe(avisosCfg, mod.id).forEach(function (g) {
+        if (g.seleccion === 'unica') {
+          var def = Motor.opcionDefault(avisosCfg, g.id, mod.id);
+          if (def) { S.opciones[g.id] = def; }
+        } else if (g.seleccion === 'campos' && Array.isArray(g.campos)) {
+          g.campos.forEach(function (cid) {
+            var campo = campoDe(mod, cid);
+            if (campo) { S.campos[cid] = campo.valor_inicial; }
+          });
+        }
+      });
+    }
+
+    function buildProductos() {
+      var sel = q('producto');
+      if (!sel) { return; }
+      sel.textContent = '';
+      productos.forEach(function (k) {
+        var o = document.createElement('option');
+        o.value = k;
+        o.textContent = precios[k].nombre;
+        sel.appendChild(o);
+      });
+      sel.value = S.key;
+      var more = q('mas-productos');
+      if (more) { more.hidden = true; }
+    }
+
     function select(k) {
       if (!precios[k]) { return; }
-      S.key = k; S.medida = 0; S.custom = false; S.ancho = ''; S.alto = ''; S.diseno = false; S.acabados = []; S.acabadosMetros = {}; S.cantidad = 1;
+      S.key = k; S.medida = 0; S.custom = false; S.ancho = ''; S.alto = ''; S.diseno = false;
+      S.acabados = []; S.acabadosMetros = {}; S.cantidad = 1;
       var p = precios[k];
       S.material = p.materiales ? p.materiales[0].id : '';
-      if (p.medidas && p.medidas.length) { S.ancho = p.medidas[0][0]; S.alto = p.medidas[0][1]; } else { S.custom = true; }
-      q('cantidad').value = 1;
-      buildProductos(); buildStep(); update();
+      if (esAvanzado(k)) {
+        initAvanzado(k);
+        var mod = modDe(k);
+        if (mod && mod.motor === 'cajas_luz') {
+          var lim = (mod && mod.limites_cm) ? mod.limites_cm : [1, 10000];
+          var inicial = Math.max(Number(lim[0]), Math.min(100, Number(lim[1])));
+          S.custom = true;
+          S.ancho = inicial;
+          S.alto = inicial;
+        }
+      } else if (p.medidas && p.medidas.length) {
+        S.ancho = p.medidas[0][0];
+        S.alto = p.medidas[0][1];
+      } else {
+        S.custom = true;
+      }
+      var qty = q('cantidad');
+      if (qty) { qty.value = 1; }
+      var dis = q('diseno');
+      if (dis) { dis.checked = false; }
+      var sel = q('producto');
+      if (sel) { sel.value = k; }
+      buildProductos();
+      buildStep();
+      update();
     }
+
+    function buildAvanzado(mod) {
+      var av = q('avanzado');
+      if (!av) { return; }
+      av.textContent = '';
+      if (!mod || !Motor || !avisosCfg) { return; }
+
+      Motor.gruposDe(avisosCfg, mod.id).forEach(function (g) {
+        if (g.seleccion === 'campos') {
+          var boxC = el('div', 'lap-aviso-campos');
+          (g.campos || []).forEach(function (cid) {
+            var campo = campoDe(mod, cid);
+            if (!campo) { return; }
+            var f = el('div', 'lap-field');
+            var id = 'lap-campo-' + cid;
+            var lab = el('label', '', campo.etiqueta);
+            lab.setAttribute('for', id);
+            var inp = document.createElement('input');
+            inp.type = 'number';
+            inp.id = id;
+            inp.min = campo.min;
+            inp.max = campo.max;
+            inp.step = campo.paso;
+            inp.value = S.campos[cid];
+            inp.setAttribute('inputmode', 'numeric');
+            inp.addEventListener('input', function () { S.campos[cid] = this.value; update(); });
+            f.appendChild(lab);
+            f.appendChild(inp);
+            boxC.appendChild(f);
+          });
+          av.appendChild(boxC);
+          return;
+        }
+
+        var grupo = el('div', 'lap-aviso-grupo');
+        grupo.appendChild(el('h4', 'lap-aviso-titulo', g.etiqueta));
+
+        if (g.seleccion === 'interruptor') {
+          var opInt = Motor.opcionesDe(avisosCfg, g.id, mod.id)[0];
+          var lbl = el('label', 'lap-switch');
+          var chk = document.createElement('input');
+          chk.type = 'checkbox';
+          chk.checked = !!S.doble;
+          chk.addEventListener('change', function () { S.doble = chk.checked; update(); });
+          lbl.appendChild(chk);
+          lbl.appendChild(el('span', 'lap-switch__ui'));
+          var sp = el('span');
+          sp.appendChild(document.createTextNode(opInt ? opInt.etiqueta : g.etiqueta));
+          if (opInt) { sp.appendChild(el('small', 'lap-aviso-precio', descripcionOpcion(opInt))); }
+          lbl.appendChild(sp);
+          grupo.appendChild(lbl);
+        } else {
+          var ops = el('div', 'lap-opts');
+          Motor.opcionesDe(avisosCfg, g.id, mod.id).forEach(function (o) {
+            var b = el('button', 'lap-opt');
+            b.type = 'button';
+            b.setAttribute('aria-pressed', S.opciones[g.id] === o.id ? 'true' : 'false');
+            b.appendChild(document.createTextNode(o.etiqueta));
+            b.appendChild(el('small', '', descripcionOpcion(o)));
+            b.addEventListener('click', function () {
+              S.opciones[g.id] = o.id;
+              $$('button', ops).forEach(function (x) { x.setAttribute('aria-pressed', 'false'); });
+              b.setAttribute('aria-pressed', 'true');
+              update();
+            });
+            ops.appendChild(b);
+          });
+          grupo.appendChild(ops);
+        }
+        av.appendChild(grupo);
+      });
+    }
+
     function buildStep() {
-      var p = prod(), pack = p.tipo === 'paquete', rev = !!(p.revision || p.modo === 'revision');
-      secs.medidas.hidden = pack || rev;
-      secs.material.hidden = pack || rev || !p.materiales || !p.materiales.length;
-      secs.diseno.hidden = pack || rev || (!p.diseno && !p.diseno_incluido);
-      secs.acabados.hidden = pack || rev || !p.acabados || !p.acabados.length;
+      var p = prod(), mod = modDe(S.key), advanced = esAvanzado(S.key);
+      var pack = p.tipo === 'paquete', rev = !!(p.revision || p.modo === 'revision');
+      var soloLetras = !!(advanced && mod && mod.motor === 'letras_3d');
+      secs.medidas.hidden = pack || rev || soloLetras;
+      secs.avanzado.hidden = !advanced;
+      secs.material.hidden = advanced || pack || rev || !p.materiales || !p.materiales.length;
+      secs.diseno.hidden = pack || rev || (!advanced && !p.diseno && !p.diseno_incluido);
+      secs.acabados.hidden = advanced || pack || rev || !p.acabados || !p.acabados.length;
       if (rev) { q('nota').textContent = 'Este producto requiere revisión técnica. Solicita una cotización personalizada.'; }
 
       // medidas
-      var mb = q('medidas'); mb.textContent = '';
-      (p.medidas || []).forEach(function (m, i) {
-        var b = el('button', 'lap-opt', m[0] + '×' + m[1] + ' cm');
-        b.type = 'button'; b.setAttribute('aria-pressed', (!S.custom && S.medida === i) ? 'true' : 'false');
-        b.addEventListener('click', function () { S.custom = false; S.medida = i; S.ancho = m[0]; S.alto = m[1]; syncMedidas(); update(); });
-        mb.appendChild(b);
-      });
-      var cb = el('button', 'lap-opt', 'Personalizado');
-      cb.type = 'button'; cb.setAttribute('aria-pressed', S.custom ? 'true' : 'false');
-      cb.addEventListener('click', function () { S.custom = true; syncMedidas(); update(); });
-      mb.appendChild(cb);
-      q('limites').textContent = p.limites ? 'Cada lado entre ' + p.limites[0] + ' y ' + p.limites[1] + ' cm. Mínimo facturable: ' + money(p.minimo || 0) + ' COP.' : '';
-      q('ancho').value = S.custom ? S.ancho : ''; q('alto').value = S.custom ? S.alto : '';
-      q('custom').hidden = !S.custom;
+      var mb = q('medidas');
+      mb.textContent = '';
+      var lim = (advanced && mod && mod.limites_cm) ? mod.limites_cm : (p.limites || [1, 10000]);
+      if (soloLetras) {
+        S.custom = false;
+        S.ancho = '';
+        S.alto = '';
+        q('custom').hidden = true;
+      } else if (advanced) {
+        S.custom = true;
+        q('limites').textContent = 'Cada lado entre ' + lim[0] + ' y ' + lim[1] + ' cm. Mínimo facturable de 0,5 m² en la base y en los cobros por m².';
+        q('ancho').value = S.ancho;
+        q('alto').value = S.alto;
+        q('custom').hidden = false;
+      } else {
+        (p.medidas || []).forEach(function (m, i) {
+          var b = el('button', 'lap-opt', m[0] + '×' + m[1] + ' cm');
+          b.type = 'button';
+          b.setAttribute('aria-pressed', (!S.custom && S.medida === i) ? 'true' : 'false');
+          b.addEventListener('click', function () { S.custom = false; S.medida = i; S.ancho = m[0]; S.alto = m[1]; syncMedidas(); update(); });
+          mb.appendChild(b);
+        });
+        var cb = el('button', 'lap-opt', 'Personalizado');
+        cb.type = 'button';
+        cb.setAttribute('aria-pressed', S.custom ? 'true' : 'false');
+        cb.addEventListener('click', function () { S.custom = true; syncMedidas(); update(); });
+        mb.appendChild(cb);
+        q('limites').textContent = p.limites ? 'Cada lado entre ' + p.limites[0] + ' y ' + p.limites[1] + ' cm. Mínimo facturable: ' + money(p.minimo || 0) + ' COP.' : '';
+        q('ancho').value = S.custom ? S.ancho : '';
+        q('alto').value = S.custom ? S.alto : '';
+        q('custom').hidden = !S.custom;
+      }
 
       // materiales
-      var mt = q('materiales'); mt.textContent = '';
-      (p.materiales || []).forEach(function (m) {
-        var b = el('button', 'lap-opt'); b.type = 'button';
-        b.appendChild(document.createTextNode(m.nombre));
-        b.appendChild(el('small', '', money(m.tarifa) + ' COP por m²'));
-        b.setAttribute('aria-pressed', m.id === S.material ? 'true' : 'false');
-        b.addEventListener('click', function () {
-          S.material = m.id;
-          $$('button', mt).forEach(function (x) { x.setAttribute('aria-pressed', 'false'); });
-          b.setAttribute('aria-pressed', 'true'); update();
+      var mt = q('materiales');
+      mt.textContent = '';
+      if (!advanced) {
+        (p.materiales || []).forEach(function (m) {
+          var b = el('button', 'lap-opt');
+          b.type = 'button';
+          b.appendChild(document.createTextNode(m.nombre));
+          b.appendChild(el('small', '', money(m.tarifa) + ' COP por m²'));
+          b.setAttribute('aria-pressed', m.id === S.material ? 'true' : 'false');
+          b.addEventListener('click', function () {
+            S.material = m.id;
+            $$('button', mt).forEach(function (x) { x.setAttribute('aria-pressed', 'false'); });
+            b.setAttribute('aria-pressed', 'true');
+            update();
+          });
+          mt.appendChild(b);
         });
-        mt.appendChild(b);
-      });
+      }
 
       // diseño
       var dis = q('diseno'), dtxt = q('diseno-texto');
-      dis.checked = false; dis.disabled = !p.diseno;
-      if (p.diseno_incluido) { dtxt.textContent = 'Diseño gráfico incluido en el precio'; }
-      else if (p.diseno) {
-        var m0 = p.materiales[0]; var extra = (m0.tarifa_diseno || m0.tarifa) - m0.tarifa;
+      if (dis) {
+        dis.checked = !!S.diseno;
+        dis.disabled = advanced ? false : !p.diseno;
+      }
+      if (advanced) {
+        dtxt.textContent = 'Incluir diseño gráfico (se cotiza según la complejidad)';
+      } else if (p.diseno_incluido) {
+        dtxt.textContent = 'Diseño gráfico incluido en el precio';
+      } else if (p.diseno) {
+        var m0 = p.materiales[0];
+        var extra = (m0.tarifa_diseno || m0.tarifa) - m0.tarifa;
         dtxt.textContent = 'Incluir diseño gráfico (+' + money(extra) + ' COP por m²)';
       }
 
       // acabados
-      var ab = q('acabados'); ab.textContent = '';
-      (p.acabados || []).forEach(function (a) {
-        var lab = el('label', 'lap-check'), inp = document.createElement('input');
-        inp.type = 'checkbox'; inp.value = a.id;
-        var span = el('span', '', a.nombre);
-        var unit = a.tipo === 'unidad' ? ' por unidad' : (a.tipo === 'm2' ? ' por m²' : (a.tipo === 'lineal' ? ' por metro lineal' : ' (valor fijo)'));
-        span.appendChild(el('small', '', money(a.valor) + ' COP' + unit));
-        var mInp = null;
-        if (a.tipo === 'lineal') {
-          mInp = document.createElement('input');
-          mInp.type = 'number'; mInp.min = '0'; mInp.step = '0.1'; mInp.placeholder = 'Metros';
-          mInp.className = 'lap-acabado-metros';
-          mInp.value = S.acabadosMetros[a.id] || '';
-          mInp.addEventListener('input', function () { S.acabadosMetros[a.id] = mInp.value; update(); });
-          span.appendChild(mInp);
-        }
-        inp.addEventListener('change', function () {
-          S.acabados = $$('input:checked', ab).map(function (i) { return i.value; });
-          if (mInp) { mInp.disabled = !inp.checked; if (!inp.checked) { S.acabadosMetros[a.id] = ''; mInp.value = ''; } }
-          update();
+      var ab = q('acabados');
+      ab.textContent = '';
+      if (!advanced) {
+        (p.acabados || []).forEach(function (a) {
+          var lab = el('label', 'lap-check'), inp = document.createElement('input');
+          inp.type = 'checkbox';
+          inp.value = a.id;
+          var span = el('span', '', a.nombre);
+          var unit = a.tipo === 'unidad' ? ' por unidad' : (a.tipo === 'm2' ? ' por m²' : (a.tipo === 'lineal' ? ' por metro lineal' : ' (valor fijo)'));
+          span.appendChild(el('small', '', money(a.valor) + ' COP' + unit));
+          var mInp = null;
+          if (a.tipo === 'lineal') {
+            mInp = document.createElement('input');
+            mInp.type = 'number';
+            mInp.min = '0';
+            mInp.step = '0.1';
+            mInp.placeholder = 'Metros';
+            mInp.className = 'lap-acabado-metros';
+            mInp.value = S.acabadosMetros[a.id] || '';
+            mInp.addEventListener('input', function () { S.acabadosMetros[a.id] = mInp.value; update(); });
+            span.appendChild(mInp);
+          }
+          inp.addEventListener('change', function () {
+            S.acabados = $$('input:checked', ab).map(function (i) { return i.value; });
+            if (mInp) {
+              mInp.disabled = !inp.checked;
+              if (!inp.checked) { S.acabadosMetros[a.id] = ''; mInp.value = ''; }
+            }
+            update();
+          });
+          if (mInp) { mInp.disabled = S.acabados.indexOf(a.id) === -1; }
+          lab.appendChild(inp);
+          lab.appendChild(span);
+          ab.appendChild(lab);
         });
-        if (mInp) { mInp.disabled = S.acabados.indexOf(a.id) === -1; }
-        lab.appendChild(inp); lab.appendChild(span); ab.appendChild(lab);
-      });
+      }
+
+      buildAvanzado(advanced ? mod : null);
     }
+
     function syncMedidas() {
       var p = prod();
       $$('button', q('medidas')).forEach(function (b, i) {
@@ -344,39 +550,99 @@
     }
 
     function update() {
-      var p = prod(), r = calc(p, S); last = r;
-      var dl = q('resumen'); dl.textContent = '';
+      var p = prod(), mod = modDe(S.key), advanced = esAvanzado(S.key);
+      var r = advanced
+        ? Motor.calcular({
+          producto: S.key, ancho: S.ancho, alto: S.alto, cantidad: S.cantidad, diseno: S.diseno,
+          doble_cara: S.doble, opciones: S.opciones,
+          cantidad_letras: S.campos.cantidad_letras, alto_letras_cm: S.campos.alto_letras_cm
+        }, avisosCfg, mod)
+        : calc(p, S);
+      last = r;
+
+      var dl = q('resumen');
+      dl.textContent = '';
       var err = q('error');
-      function row(k, v) { var d = el('div'); d.appendChild(el('dt', '', k)); d.appendChild(el('dd', '', v)); dl.appendChild(d); }
+      err.hidden = true;
+      err.textContent = '';
+      var avs = q('avisos');
+      if (avs) { avs.textContent = ''; avs.hidden = true; }
+      function row(k, v) {
+        var d = el('div');
+        d.appendChild(el('dt', '', k));
+        d.appendChild(el('dd', '', v));
+        dl.appendChild(d);
+      }
+
       if (!r.ok) {
-        err.textContent = r.error; err.hidden = false;
-        q('total').textContent = '$0'; q('total-ref').textContent = '';
+        err.textContent = r.error;
+        err.hidden = false;
+        q('total').textContent = '$0';
+        q('total-ref').textContent = '';
         row('Producto', p.nombre);
-      } else if (r.revision) {
-        err.hidden = true;
+        return;
+      }
+
+      if (r.avanzado) {
+        row('Producto', r.producto);
+        if (r.medidas) { row('Medidas', r.medidas); }
+        if (r.area) { row('Área', (r.area * r.cantidad).toFixed(2).replace('.', ',') + ' m²'); }
+        if (r.minimo_aplicado) { row('Mínimo facturable', '0,5 m² aplicado'); }
+        if (r.motor === 'letras_3d') { row('Letras', r.cantidad_letras + ' de ' + r.alto_letras_cm + ' cm'); }
+        row('Cantidad', String(r.cantidad));
+        (r.lineas || []).forEach(function (l) { row(l.concepto, money(l.valor) + ' COP'); });
+        if (r.multiplicador && Math.abs(r.multiplicador - 1) > 0.000001) {
+          row('Multiplicador', '×' + String(r.multiplicador).replace('.', ','));
+        }
+        if (avs && r.avisos && r.avisos.length) {
+          r.avisos.forEach(function (t) { avs.appendChild(el('li', '', t)); });
+          avs.hidden = false;
+        }
+        if (r.requiere_cotizacion) {
+          var msg = textoPendiente();
+          if (r.motivos_pendiente && r.motivos_pendiente.length) {
+            msg += ' (' + r.motivos_pendiente.join(', ') + ')';
+          }
+          err.textContent = msg;
+          err.hidden = false;
+          q('total').textContent = 'A cotizar';
+          q('total-ref').textContent = 'Valor por confirmar';
+        } else {
+          q('total').textContent = money(r.total) + ' COP';
+          q('total-ref').textContent = 'Valor de referencia';
+        }
+        q('nota').textContent = avisoTexto() + (LPD.vigencia ? ' Vigencia: ' + LPD.vigencia + '.' : '');
+        var ebA = q('enviar');
+        if (ebA) { ebA.textContent = r.requiere_cotizacion ? 'Solicitar cotización con un asesor' : 'Solicitar cotización por WhatsApp'; }
+        return;
+      }
+
+      if (r.revision) {
         row('Producto', r.producto);
         row('Cantidad', String(r.cantidad));
         row('Estado', 'Requiere revisión técnica');
         q('total').textContent = 'A cotizar';
         q('total-ref').textContent = 'Valor por confirmar';
         q('nota').textContent = r.mensaje || 'Este producto requiere revisión técnica. Solicita una cotización personalizada.';
-        var eb = q('enviar'); if (eb) { eb.textContent = 'Solicitar cotización personalizada por WhatsApp'; }
-      } else {
-        err.hidden = true;
-        row('Producto', r.producto);
-        if (r.medidas) { row('Medidas', r.medidas); }
-        if (r.material) { row('Material', r.material); }
-        if (r.area) { row('Área total', (r.area * r.cantidad).toFixed(2).replace('.', ',') + ' m²'); }
-        row('Cantidad', String(r.cantidad));
-        row('Impresión', money(r.impresion) + ' COP');
-        if (r.minimoAplicado) { row('Mínimo facturable', 'aplicado'); }
-        if (r.pct) { row('Descuento por volumen', '-' + r.pct + ' % (' + money(r.descVol) + ')'); }
-        r.acabadosDet.forEach(function (a) { row(a.nombre, money(a.valor) + ' COP'); });
-        q('total').textContent = money(r.total) + ' COP';
-        q('total-ref').textContent = 'Valor de referencia';
-        q('nota').textContent = 'Precios en COP, vigentes para ' + (LPD.vigencia || '') + '. Precio sujeto a verificación por un asesor antes de producir.';
-        var eb2 = q('enviar'); if (eb2) { eb2.textContent = 'Solicitar cotización por WhatsApp'; }
+        var eb = q('enviar');
+        if (eb) { eb.textContent = 'Solicitar cotización personalizada por WhatsApp'; }
+        return;
       }
+
+      row('Producto', r.producto);
+      if (r.medidas) { row('Medidas', r.medidas); }
+      if (r.material) { row('Material', r.material); }
+      if (r.area) { row('Área total', (r.area * r.cantidad).toFixed(2).replace('.', ',') + ' m²'); }
+      row('Cantidad', String(r.cantidad));
+      row('Impresión', money(r.impresion) + ' COP');
+      if (r.minimoAplicado) { row('Mínimo facturable', 'aplicado'); }
+      if (r.pct) { row('Descuento por volumen', '-' + r.pct + ' % (' + money(r.descVol) + ')'); }
+      r.acabadosDet.forEach(function (a) { row(a.nombre, money(a.valor) + ' COP'); });
+      q('total').textContent = money(r.total) + ' COP';
+      q('total-ref').textContent = 'Valor de referencia';
+      q('nota').textContent = avisoTexto() + (LPD.vigencia ? ' Vigencia: ' + LPD.vigencia + '.' : '');
+      var eb2 = q('enviar');
+      if (eb2) { eb2.textContent = 'Solicitar cotización por WhatsApp'; }
     }
 
     // eventos de los campos
@@ -387,6 +653,9 @@
     qty.addEventListener('input', function () { S.cantidad = parseInt(this.value, 10) || 1; update(); });
     q('menos').addEventListener('click', function () { S.cantidad = Math.max(1, (parseInt(qty.value, 10) || 1) - 1); qty.value = S.cantidad; update(); });
     q('mas').addEventListener('click', function () { S.cantidad = Math.min(1000, (parseInt(qty.value, 10) || 1) + 1); qty.value = S.cantidad; update(); });
+
+    var selProducto = q('producto');
+    if (selProducto) { selProducto.addEventListener('change', function () { select(selProducto.value); }); }
 
     // pestañas rápida / formal
     var tabs = $$('[data-tab]', root), formal = q('formal');
@@ -411,54 +680,98 @@
       });
     }
     form.addEventListener('submit', function (ev) {
-      ev.preventDefault(); clearErrors();
+      ev.preventDefault();
+      clearErrors();
       if (!last || !last.ok) { showErrors({ cotizacion: last ? last.error : 'Completa la cotización.' }); return; }
-      var fd = new FormData(form), data = {
-        producto: S.key, ancho: S.ancho, alto: S.alto, material: S.material, diseno: S.diseno ? '1' : '', acabados: S.acabados,
-        acabados_metros: S.acabadosMetros, cantidad: S.cantidad, tipo: S.tab, nombre: fd.get('nombre') || '', whatsapp: fd.get('whatsapp') || '',
+      var fd = new FormData(form);
+      var data = {
+        producto: S.key, ancho: S.ancho, alto: S.alto, cantidad: S.cantidad, tipo: S.tab,
+        nombre: fd.get('nombre') || '', whatsapp: fd.get('whatsapp') || '',
         correo: fd.get('correo') || '', documento: fd.get('documento') || '', ciudad: fd.get('ciudad') || '',
         codigo: fd.get('codigo') || '', consent: fd.get('consent') ? '1' : '', web: fd.get('web') || ''
       };
-      var btn = q('enviar'); btn.disabled = true; var old = btn.textContent; btn.textContent = 'Enviando…';
+      if (esAvanzado(S.key)) {
+        data.diseno = S.diseno ? '1' : '';
+        data.doble_cara = S.doble ? '1' : '';
+        data.opciones = S.opciones;
+        if (S.campos.cantidad_letras !== undefined) { data.cantidad_letras = S.campos.cantidad_letras; }
+        if (S.campos.alto_letras_cm !== undefined) { data.alto_letras_cm = S.campos.alto_letras_cm; }
+      } else {
+        data.material = S.material;
+        data.diseno = S.diseno ? '1' : '';
+        data.acabados = S.acabados;
+        data.acabados_metros = S.acabadosMetros;
+      }
+      var btn = q('enviar');
+      btn.disabled = true;
+      var old = btn.textContent;
+      btn.textContent = 'Enviando…';
       post('lp_guardar_cotizacion', data).then(function (res) {
-        btn.disabled = false; btn.textContent = old;
+        btn.disabled = false;
+        btn.textContent = old;
         if (!res || !res.success) {
           var d = (res && res.data) || {};
           if (d.errors) { showErrors(d.errors); } else { var e = q('error'); e.textContent = d.message || 'No pudimos enviar tu cotización.'; e.hidden = false; }
           return;
         }
-        var d2 = res.data; result.textContent = ''; result.hidden = false;
+        var d2 = res.data;
+        result.textContent = '';
+        result.hidden = false;
         result.appendChild(el('h4', '', '¡Tu cotización #' + d2.id + ' está lista!'));
-        result.appendChild(el('p', '', 'Total: ' + money(d2.total) + ' COP' + (d2.descuento_web ? ' (incluye 10 % de descuento web)' : '') + '. Precio sujeto a verificación.'));
+        if (d2.total > 0) {
+          result.appendChild(el('p', '', 'Total: ' + money(d2.total) + ' COP' + (d2.descuento_web ? ' (incluye 10 % de descuento web)' : '') + '. Precio sujeto a verificación.'));
+        } else {
+          result.appendChild(el('p', '', 'Valor: pendiente de cotización con un asesor.'));
+        }
         result.appendChild(el('pre', '', d2.resumen));
         var a = el('a', 'lap-btn lap-btn--green lap-btn--block', 'Enviar por WhatsApp');
-        a.href = d2.whatsapp_url; a.target = '_blank'; a.rel = 'noopener'; result.appendChild(a);
+        a.href = d2.whatsapp_url;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        result.appendChild(a);
         result.appendChild(el('p', 'lap-note', 'Un asesor confirmará el valor final contigo por WhatsApp.'));
         result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }).catch(function () {
-        btn.disabled = false; btn.textContent = old;
-        var e = q('error'); e.textContent = 'No pudimos conectar con el servidor. Intenta de nuevo.'; e.hidden = false;
+        btn.disabled = false;
+        btn.textContent = old;
+        var e = q('error');
+        e.textContent = 'No pudimos conectar con el servidor. Intenta de nuevo.';
+        e.hidden = false;
       });
     });
 
     // PDF (imprimir)
     q('pdf').addEventListener('click', function () {
       if (!last || !last.ok) { showErrors({ cotizacion: last ? last.error : 'Completa la cotización.' }); return; }
-      var old = $('.lap-print-area'); if (old) { old.remove(); }
+      var old = $('.lap-print-area');
+      if (old) { old.remove(); }
       var d = el('div', 'lap-print-area');
       d.appendChild(el('h1', '', 'LA PUBLICIDAD — Cotización de referencia'));
       d.appendChild(el('p', '', new Date().toLocaleDateString('es-CO') + ' · Precios en COP, vigentes para ' + (LPD.vigencia || '') + '. Precio sujeto a verificación por un asesor.'));
       var t = document.createElement('table');
       function tr(k, v) { var r = document.createElement('tr'); r.appendChild(el('td', '', k)); r.appendChild(el('td', '', v)); t.appendChild(r); }
-      tr('Producto', last.producto);
-      if (last.medidas) { tr('Medidas', last.medidas); }
-      if (last.material) { tr('Material', last.material); }
-      tr('Cantidad', String(last.cantidad));
-      tr('Impresión', money(last.impresion) + ' COP');
-      if (last.pct) { tr('Descuento por volumen', '-' + last.pct + ' %'); }
-      last.acabadosDet.forEach(function (a) { tr(a.nombre, money(a.valor) + ' COP'); });
-      tr('TOTAL', money(last.total) + ' COP');
-      d.appendChild(t); document.body.appendChild(d);
+      if (last.avanzado) {
+        tr('Producto', last.producto);
+        if (last.medidas) { tr('Medidas', last.medidas); }
+        if (last.motor === 'letras_3d') { tr('Letras', last.cantidad_letras + ' de ' + last.alto_letras_cm + ' cm'); }
+        tr('Cantidad', String(last.cantidad));
+        (last.lineas || []).forEach(function (l) { tr(l.concepto, money(l.valor) + ' COP'); });
+        if (last.multiplicador && Math.abs(last.multiplicador - 1) > 0.000001) { tr('Multiplicador', '×' + String(last.multiplicador).replace('.', ',')); }
+        tr('TOTAL', last.requiere_cotizacion ? 'Requiere cotización con un asesor' : money(last.total) + ' COP');
+        (last.avisos || []).forEach(function (a) { tr('Nota', a); });
+      } else {
+        tr('Producto', last.producto);
+        if (last.medidas) { tr('Medidas', last.medidas); }
+        if (last.material) { tr('Material', last.material); }
+        tr('Cantidad', String(last.cantidad));
+        tr('Impresión', money(last.impresion) + ' COP');
+        if (last.pct) { tr('Descuento por volumen', '-' + last.pct + ' %'); }
+        last.acabadosDet.forEach(function (a) { tr(a.nombre, money(a.valor) + ' COP'); });
+        tr('TOTAL', money(last.total) + ' COP');
+      }
+      tr('Aviso', avisoTexto());
+      d.appendChild(t);
+      document.body.appendChild(d);
       window.print();
     });
 
@@ -470,9 +783,10 @@
     window.addEventListener('lap:select-product', function (e) { select(e.detail); scrollToCotizador(); });
     try {
       var pq = new URLSearchParams(window.location.search).get('producto');
-      if (pq && precios[pq]) { S.key = pq; if (keys.indexOf(pq) >= 6) { S.showAllProducts = true; } }
+      if (pq && precios[pq]) { S.key = pq; }
     } catch (e) { /* sin soporte */ }
-    var saved = store('lap_codigo'); if (saved) { var ci = $('[name="codigo"]', form); if (ci) { ci.value = saved; } }
+    var saved = store('lap_codigo');
+    if (saved) { var ci = $('[name="codigo"]', form); if (ci) { ci.value = saved; } }
     select(S.key);
     if (pq && precios[pq]) { setTimeout(scrollToCotizador, 50); }
   }
