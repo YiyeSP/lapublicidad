@@ -281,6 +281,8 @@ a.lap-card:hover .lap-card__media img { transform: scale(1.05); }
 .lap-custom[hidden] { display: none; }
 .lap-hint { grid-column: 1 / -1; margin: 0; font-size: 13px; color: var(--lp-soft); }
 .lap-checks { display: grid; gap: 10px; }
+.lap-laminado { display: grid; gap: 10px; margin-bottom: 6px; }
+.lap-laminado__titulo { margin: 0; color: var(--lp-green); font: 600 13px var(--lp-body); letter-spacing: .08em; text-transform: uppercase; }
 .lap-check { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 10px 14px; border: 1px solid rgba(255,255,255,.14); border-radius: 12px; background: rgba(0,0,0,.25); cursor: pointer; }
 .lap-check input { width: 20px; height: 20px; accent-color: var(--lp-green); }
 .lap-check small { display: block; color: var(--lp-soft); }

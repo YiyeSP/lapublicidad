@@ -72,8 +72,13 @@
     }
     var dv = sub * pct / 100;
     var ac = 0, det = [];
+    var ids = (s.acabados || []).slice();
+    /* Mate y brillante son excluyentes: si llegan los dos, se cobra solo el mate. */
+    if (ids.indexOf('laminado') !== -1 && ids.indexOf('laminado_brillante') !== -1) {
+      ids = ids.filter(function (id) { return id !== 'laminado_brillante'; });
+    }
     (p.acabados || []).forEach(function (a) {
-      if (s.acabados.indexOf(a.id) === -1) { return; }
+      if (ids.indexOf(a.id) === -1) { return; }
       var v;
       if (a.tipo === 'unidad') { v = a.valor * cant; }
       else if (a.tipo === 'm2') { v = a.valor * area * cant; }
@@ -220,6 +225,7 @@
     if (!keys.length) { return; }
     var avisosCfg = (LPD.avisos && LPD.avisos.modalidades) ? LPD.avisos : null;
     var Motor = window.LPAvisosCalc || null;
+    var LAMINADOS = { laminado: true, laminado_brillante: true };
     var q = function (r) { return $('[data-role="' + r + '"]', root); };
     var secs = {
       medidas: $('[data-step="medidas"]', root), avanzado: $('[data-step="avanzado"]', root),
@@ -502,10 +508,51 @@
       var ab = q('acabados');
       ab.textContent = '';
       if (!advanced) {
+        function recogerAcabados() {
+          S.acabados = $$('input:checked', ab)
+            .map(function (i) { return i.value; })
+            .filter(function (v) { return v !== ''; });
+        }
+        var laminados = [], otros = [];
         (p.acabados || []).forEach(function (a) {
+          if (LAMINADOS[a.id]) { laminados.push(a); } else { otros.push(a); }
+        });
+
+        /* El laminado es una sola elección: sin laminar, mate o brillante. */
+        if (laminados.length) {
+          var grupo = el('div', 'lap-laminado');
+          grupo.appendChild(el('p', 'lap-laminado__titulo', 'Laminado'));
+          var actual = S.acabados.filter(function (id) { return LAMINADOS[id]; })[0] || '';
+          var opciones = [{ id: '', nombre: 'Sin laminar', valor: 0, tipo: 'm2' }].concat(laminados);
+          opciones.forEach(function (a) {
+            var lab = el('label', 'lap-check');
+            var inp = document.createElement('input');
+            inp.type = 'radio';
+            inp.name = 'lap-laminado';
+            inp.value = a.id;
+            inp.checked = (a.id === actual);
+            var span = el('span', '', a.nombre);
+            if (a.id) {
+              var unit = a.tipo === 'unidad' ? ' por unidad' : (a.tipo === 'm2' ? ' por m²' : (a.tipo === 'lineal' ? ' por metro lineal' : ' (valor fijo)'));
+              span.appendChild(el('small', '', money(a.valor) + ' COP' + unit));
+            }
+            inp.addEventListener('change', function () {
+              if (!inp.checked) { return; }
+              recogerAcabados();
+              update();
+            });
+            lab.appendChild(inp);
+            lab.appendChild(span);
+            grupo.appendChild(lab);
+          });
+          ab.appendChild(grupo);
+        }
+
+        otros.forEach(function (a) {
           var lab = el('label', 'lap-check'), inp = document.createElement('input');
           inp.type = 'checkbox';
           inp.value = a.id;
+          inp.checked = S.acabados.indexOf(a.id) !== -1;
           var span = el('span', '', a.nombre);
           var unit = a.tipo === 'unidad' ? ' por unidad' : (a.tipo === 'm2' ? ' por m²' : (a.tipo === 'lineal' ? ' por metro lineal' : ' (valor fijo)'));
           span.appendChild(el('small', '', money(a.valor) + ' COP' + unit));
@@ -522,7 +569,7 @@
             span.appendChild(mInp);
           }
           inp.addEventListener('change', function () {
-            S.acabados = $$('input:checked', ab).map(function (i) { return i.value; });
+            recogerAcabados();
             if (mInp) {
               mInp.disabled = !inp.checked;
               if (!inp.checked) { S.acabadosMetros[a.id] = ''; mInp.value = ''; }

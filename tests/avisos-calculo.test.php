@@ -214,5 +214,36 @@ $resumen_ok ? $ok++ : $fail++;
 echo $detalle_ok ? "OK   El detalle guardado se puede leer\n" : "FAIL El detalle guardado no se puede leer\n";
 $detalle_ok ? $ok++ : $fail++;
 
+/* Vinilo: el laminado mate y el brillante son excluyentes; nunca se cobran dos veces. */
+$r = lp_calcular(array('producto' => 'vinilo', 'ancho' => 100, 'alto' => 100, 'cantidad' => 4, 'material' => 'mate', 'acabados' => array('laminado', 'laminado_brillante')));
+$vinilo_doble = !empty($r['ok']) && 244000 === (isset($r['total']) ? $r['total'] : null) && 1 === count($r['acabados_det']);
+echo $vinilo_doble ? "OK   Vinilo no cobra mate y brillante al mismo tiempo\n" : "FAIL Vinilo cobró los dos laminados\n";
+$vinilo_doble ? $ok++ : $fail++;
+
+/* Una instalación vieja recibe el laminado brillante sin perder el valor editado del mate. */
+$guardados = array(
+    'vinilo' => array(
+        'acabados' => array(
+            array('id' => 'laminado', 'nombre' => 'Laminado', 'valor' => 28000, 'tipo' => 'm2'),
+            array('id' => 'contorno', 'nombre' => 'Corte de contorno', 'valor' => 20000, 'tipo' => 'm2'),
+        ),
+    ),
+);
+$norm = lp_normalizar_precios($guardados);
+$mate = null;
+$brillante = null;
+foreach ($norm['vinilo']['acabados'] as $a) {
+    if ('laminado' === $a['id']) { $mate = $a; }
+    if ('laminado_brillante' === $a['id']) { $brillante = $a; }
+}
+$norm_ok = is_array($mate) && is_array($brillante)
+    && 'Laminado mate' === $mate['nombre']
+    && 28000.0 === (float) $mate['valor']
+    && 'Laminado brillante' === $brillante['nombre']
+    && 28000.0 === (float) $brillante['valor']
+    && 'm2' === $brillante['tipo'];
+echo $norm_ok ? "OK   El precio viejo recibe el laminado brillante sin perder valores\n" : "FAIL La normalización del vinilo perdió valores\n";
+$norm_ok ? $ok++ : $fail++;
+
 echo "\nResultado: {$ok} OK, {$fail} FAIL\n";
 exit($fail ? 1 : 0);

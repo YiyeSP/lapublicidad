@@ -43,7 +43,8 @@ function lp_default_precios() {
 			),
 			'diseno'     => true,
 			'acabados'   => array(
-				array( 'id' => 'laminado', 'nombre' => 'Laminado', 'valor' => 25000, 'tipo' => 'm2' ),
+				array( 'id' => 'laminado', 'nombre' => 'Laminado mate', 'valor' => 25000, 'tipo' => 'm2' ),
+				array( 'id' => 'laminado_brillante', 'nombre' => 'Laminado brillante', 'valor' => 25000, 'tipo' => 'm2' ),
 				array( 'id' => 'contorno', 'nombre' => 'Corte de contorno', 'valor' => 20000, 'tipo' => 'm2' ),
 				array( 'id' => 'instalacion', 'nombre' => 'Instalación', 'valor' => 16000, 'tipo' => 'm2' ),
 			),
@@ -156,10 +157,72 @@ function lp_default_precios() {
 	);
 }
 
+/**
+ * Adapta tablas de precios guardadas antes de existir el laminado brillante.
+ *
+ * Conserva los valores editados por el administrador: solo cambia la etiqueta
+ * del laminado mate y agrega el brillante con el mismo valor si todavía no está.
+ *
+ * @param array $precios Tabla guardada.
+ * @return array Tabla normalizada.
+ */
+function lp_normalizar_precios( $precios ) {
+	if ( ! is_array( $precios ) || empty( $precios['vinilo'] ) || ! is_array( $precios['vinilo'] ) ) {
+		return $precios;
+	}
+	if ( empty( $precios['vinilo']['acabados'] ) || ! is_array( $precios['vinilo']['acabados'] ) ) {
+		return $precios;
+	}
+
+	$acabados        = array();
+	$valor_mate      = 25000;
+	$tiene_mate      = false;
+	$tiene_brillante = false;
+
+	foreach ( $precios['vinilo']['acabados'] as $a ) {
+		if ( ! is_array( $a ) || empty( $a['id'] ) ) {
+			$acabados[] = $a;
+			continue;
+		}
+		if ( 'laminado' === $a['id'] ) {
+			$a['nombre'] = 'Laminado mate';
+			$valor_mate  = isset( $a['valor'] ) && is_numeric( $a['valor'] ) ? $a['valor'] : $valor_mate;
+			$tiene_mate  = true;
+		}
+		if ( 'laminado_brillante' === $a['id'] ) {
+			if ( empty( $a['nombre'] ) ) {
+				$a['nombre'] = 'Laminado brillante';
+			}
+			$tiene_brillante = true;
+		}
+		$acabados[] = $a;
+	}
+
+	if ( $tiene_mate && ! $tiene_brillante ) {
+		// El brillante va justo después del mate para mantener el mismo orden en la interfaz.
+		$con_brillante = array();
+		foreach ( $acabados as $a ) {
+			$con_brillante[] = $a;
+			if ( is_array( $a ) && isset( $a['id'] ) && 'laminado' === $a['id'] ) {
+				$con_brillante[] = array(
+					'id'     => 'laminado_brillante',
+					'nombre' => 'Laminado brillante',
+					'valor'  => $valor_mate,
+					'tipo'   => 'm2',
+				);
+			}
+		}
+		$acabados = $con_brillante;
+	}
+
+	$precios['vinilo']['acabados'] = $acabados;
+	return $precios;
+}
+
 function lp_get_precios() {
 	$saved = get_option( 'lp_precios' );
 	if ( is_array( $saved ) && ! empty( $saved ) ) {
-		return $saved;
+		return lp_normalizar_precios( $saved );
 	}
 	return lp_default_precios();
 }
@@ -317,6 +380,11 @@ function lp_calcular( $in ) {
 	$ids = array();
 	if ( isset( $in['acabados'] ) && is_array( $in['acabados'] ) ) {
 		$ids = array_map( 'sanitize_text_field', $in['acabados'] );
+		$ids = array_values( array_unique( $ids ) );
+		/* Mate y brillante son excluyentes: si llegan los dos, se cobra solo el mate. */
+		if ( in_array( 'laminado', $ids, true ) && in_array( 'laminado_brillante', $ids, true ) ) {
+			$ids = array_values( array_diff( $ids, array( 'laminado_brillante' ) ) );
+		}
 	}
 	$ac_total = 0;
 	$ac_det   = array();

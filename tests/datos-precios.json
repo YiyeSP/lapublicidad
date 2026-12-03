@@ -29,7 +29,8 @@
       ],
       "diseno": true,
       "acabados": [
-        { "id": "laminado", "nombre": "Laminado", "valor": 25000, "tipo": "m2" },
+        { "id": "laminado", "nombre": "Laminado mate", "valor": 25000, "tipo": "m2" },
+        { "id": "laminado_brillante", "nombre": "Laminado brillante", "valor": 25000, "tipo": "m2" },
         { "id": "contorno", "nombre": "Corte de contorno", "valor": 20000, "tipo": "m2" },
         { "id": "instalacion", "nombre": "Instalación", "valor": 16000, "tipo": "m2" }
       ],
@@ -71,9 +72,21 @@
       "total": 35000
     },
     {
-      "nombre": "Vinilo 100×100 ×4 con laminado = 244000",
+      "nombre": "Vinilo 100×100 ×4 con laminado mate = 244000",
       "producto": "vinilo",
       "entrada": { "ancho": 100, "alto": 100, "cantidad": 4, "material": "mate", "diseno": false, "acabados": ["laminado"] },
+      "total": 244000
+    },
+    {
+      "nombre": "Vinilo 100×100 ×4 con laminado brillante = 244000",
+      "producto": "vinilo",
+      "entrada": { "ancho": 100, "alto": 100, "cantidad": 4, "material": "mate", "diseno": false, "acabados": ["laminado_brillante"] },
+      "total": 244000
+    },
+    {
+      "nombre": "Vinilo con mate y brillante juntos = 244000 (no cobra doble)",
+      "producto": "vinilo",
+      "entrada": { "ancho": 100, "alto": 100, "cantidad": 4, "material": "mate", "diseno": false, "acabados": ["laminado", "laminado_brillante"] },
       "total": 244000
     },
     {

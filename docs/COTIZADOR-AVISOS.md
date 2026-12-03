@@ -764,6 +764,8 @@ Estos son los casos que deben pasar en Node y en PHP. Los casos 1 a 10 (incluido
 | 9a | Pendón | 80×200, cantidad 1 | **$56.000** | Sin cambios. |
 | 9b | Vinilo | 100×100, cantidad 4, laminado mate | **$244.000** | Sin cambios. |
 | 9c | Pasacalle | 500×100, con refuerzo | **$187.000** | Sin cambios. |
+| 9d | Vinilo | 100×100, cantidad 4, laminado brillante | **$244.000** | Mismo valor que el mate. |
+| 9e | Vinilo | 100×100, cantidad 4, mate y brillante juntos | **$244.000** | No cobra dos veces. |
 | 10 | Caja de luz | 100×100 con estructura “caja metálica” (pendiente) | **Sin cifra: “Requiere cotización con un asesor”** | No inventa precio. |
 | 11 | Caja de luz | 50×50, base | **$195.000** | Área real 0,25 m² → mínimo facturable de 0,5 m² → $390.000 × 0,5. |
 | 11b | Caja de luz | 50×50, panaflex laminado | **$210.000** | El mínimo de 0,5 m² también se aplica al laminado: $195.000 + $15.000. |
@@ -873,7 +875,8 @@ El vinilo **no** usa el motor nuevo. Para no romper el total de $244.000 ni los 
 - Se agrega un acabado nuevo `laminado_brillante` con el mismo valor de $25.000/m².
 - “Sin laminar” es simplemente no seleccionar ninguno.
 - En la interfaz se muestra como una lista de tres opciones (sin laminar / mate / brillante), una sola activa.
-- El servidor rechaza o normaliza si llegan los dos laminados al mismo tiempo. Nunca se cobran dos veces.
+- El servidor y el cálculo en vivo normalizan si llegan los dos laminados al mismo tiempo: se conserva el mate y se descarta el brillante. Nunca se cobran dos veces.
+- Al leer `lp_precios`, una instalación vieja recibe la etiqueta **“Laminado mate”** y el nuevo `laminado_brillante` con el mismo valor que tenga guardado el mate. No se pierden precios editados.
 - `contorno`, `instalacion`, diseño y descuentos por volumen quedan igual.
 
 Así el caso 9b sigue dando $244.000 y el cliente ve las tres opciones que pediste.
