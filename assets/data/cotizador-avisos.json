@@ -1,0 +1,547 @@
+{
+  "version": 1,
+  "esquema": "lp-cotizador-avisos",
+  "moneda": "COP",
+  "vigencia": "2026",
+  "redondeo": "peso_por_linea",
+  "modalidades": [
+    {
+      "id": "cajaluminosa",
+      "etiqueta": "Cajas de luz / avisos luminosos",
+      "motor": "cajas_luz",
+      "orden": 1,
+      "limites_cm": [
+        40,
+        300
+      ],
+      "base": {
+        "modo_cobro": "por_m2",
+        "valor": 390000,
+        "minimo_facturable_m2": 0.5,
+        "incluye": "100×100 cm, marco en tubo cuadrado, panaflex sin laminar, tubo LED, una cara"
+      }
+    },
+    {
+      "id": "pendon",
+      "etiqueta": "Pendones",
+      "motor": "existente",
+      "orden": 2
+    },
+    {
+      "id": "pasacalle",
+      "etiqueta": "Pasacalles",
+      "motor": "existente",
+      "orden": 3
+    },
+    {
+      "id": "letras3d",
+      "etiqueta": "Letras acrílico (volumétricas)",
+      "motor": "letras_3d",
+      "orden": 4,
+      "limites_cm": [
+        20,
+        300
+      ],
+      "campos": [
+        {
+          "id": "cantidad_letras",
+          "etiqueta": "Cantidad de letras",
+          "tipo": "numero",
+          "min": 1,
+          "max": 100,
+          "paso": 1,
+          "valor_inicial": 4
+        },
+        {
+          "id": "alto_letras_cm",
+          "etiqueta": "Alto de las letras (cm)",
+          "tipo": "numero",
+          "min": 10,
+          "max": 300,
+          "paso": 1,
+          "valor_inicial": 20
+        }
+      ],
+      "base": {
+        "modo_cobro": "por_letra",
+        "escalones": [
+          {
+            "hasta_cm": 10,
+            "valor": null,
+            "estado": "pendiente"
+          },
+          {
+            "hasta_cm": 15,
+            "valor": null,
+            "estado": "pendiente"
+          },
+          {
+            "hasta_cm": 20,
+            "valor": 125000,
+            "estado": "definido"
+          },
+          {
+            "hasta_cm": 30,
+            "valor": null,
+            "estado": "pendiente"
+          },
+          {
+            "hasta_cm": 40,
+            "valor": null,
+            "estado": "pendiente"
+          }
+        ]
+      }
+    },
+    {
+      "id": "vinilo",
+      "etiqueta": "Impresión en vinilo adhesivo",
+      "motor": "existente",
+      "orden": 5,
+      "nota": "El laminado se elige en una lista de tres opciones: sin laminar, mate o brillante."
+    },
+    {
+      "id": "neon",
+      "etiqueta": "Aviso LED neón",
+      "motor": "existente",
+      "orden": 6
+    },
+    {
+      "id": "stickers",
+      "etiqueta": "Stickers troquelados",
+      "motor": "existente",
+      "orden": 7
+    },
+    {
+      "id": "marco_metalico",
+      "etiqueta": "Aviso con marco metálico",
+      "motor": "existente",
+      "orden": 8
+    },
+    {
+      "id": "valla_lona",
+      "etiqueta": "Valla publicitaria en lona",
+      "motor": "existente",
+      "orden": 9
+    },
+    {
+      "id": "valla_lamina",
+      "etiqueta": "Valla publicitaria en lámina",
+      "motor": "existente",
+      "orden": 10
+    }
+  ],
+  "grupos": [
+    {
+      "id": "estructura_caja",
+      "etiqueta": "Estructura / base de respaldo",
+      "modalidades": [
+        "cajaluminosa"
+      ],
+      "seleccion": "unica",
+      "orden": 1
+    },
+    {
+      "id": "caras_caja",
+      "etiqueta": "Material de la cara",
+      "modalidades": [
+        "cajaluminosa"
+      ],
+      "seleccion": "unica",
+      "orden": 2
+    },
+    {
+      "id": "iluminacion_caja",
+      "etiqueta": "Sistema de iluminación",
+      "modalidades": [
+        "cajaluminosa"
+      ],
+      "seleccion": "unica",
+      "orden": 3
+    },
+    {
+      "id": "forma_caja",
+      "etiqueta": "Forma del aviso",
+      "modalidades": [
+        "cajaluminosa"
+      ],
+      "seleccion": "unica",
+      "orden": 4
+    },
+    {
+      "id": "doble_cara",
+      "etiqueta": "Aviso doble cara",
+      "modalidades": [
+        "cajaluminosa",
+        "letras3d"
+      ],
+      "seleccion": "interruptor",
+      "orden": 5
+    },
+    {
+      "id": "estructura_letras",
+      "etiqueta": "Estructura / base de respaldo",
+      "modalidades": [
+        "letras3d"
+      ],
+      "seleccion": "unica",
+      "orden": 1
+    },
+    {
+      "id": "frontal_letras",
+      "etiqueta": "Material frontal",
+      "modalidades": [
+        "letras3d"
+      ],
+      "seleccion": "unica",
+      "orden": 2
+    },
+    {
+      "id": "canto_letras",
+      "etiqueta": "Canto o altura de la letra",
+      "modalidades": [
+        "letras3d"
+      ],
+      "seleccion": "unica",
+      "orden": 3
+    },
+    {
+      "id": "detalles_letras",
+      "etiqueta": "Detalles de letras 3D",
+      "modalidades": [
+        "letras3d"
+      ],
+      "seleccion": "campos",
+      "campos": [
+        "cantidad_letras",
+        "alto_letras_cm"
+      ],
+      "orden": 4
+    }
+  ],
+  "opciones": [
+    {
+      "id": "marco_tubo_cuadrado",
+      "etiqueta": "Marco (bastidor) en tubo de hierro / tubo cuadrado",
+      "grupo": "estructura_caja",
+      "modo_cobro": "incluido",
+      "valor": 0,
+      "aplica_a": [
+        "cajaluminosa"
+      ],
+      "por_defecto": true,
+      "visible_si": {
+        "campo": "modalidad",
+        "en": [
+          "cajaluminosa"
+        ]
+      }
+    },
+    {
+      "id": "caja_metalica",
+      "etiqueta": "Caja metálica (perfiles de hierro)",
+      "grupo": "estructura_caja",
+      "modo_cobro": "pendiente",
+      "valor": null,
+      "aplica_a": [
+        "cajaluminosa"
+      ]
+    },
+    {
+      "id": "caja_acrilica_caja",
+      "etiqueta": "Caja 100 % acrílica",
+      "grupo": "estructura_caja",
+      "modo_cobro": "pendiente",
+      "valor": null,
+      "aplica_a": [
+        "cajaluminosa"
+      ]
+    },
+    {
+      "id": "alucobond_caja",
+      "etiqueta": "Fondo de alucobond",
+      "grupo": "estructura_caja",
+      "modo_cobro": "pendiente",
+      "valor": null,
+      "aplica_a": [
+        "cajaluminosa"
+      ]
+    },
+    {
+      "id": "sin_base_caja",
+      "etiqueta": "Sin base (directo a la fachada)",
+      "grupo": "estructura_caja",
+      "modo_cobro": "pendiente",
+      "valor": null,
+      "aplica_a": [
+        "cajaluminosa"
+      ]
+    },
+    {
+      "id": "panaflex_sin_laminar",
+      "etiqueta": "Panaflex sin laminar",
+      "grupo": "caras_caja",
+      "modo_cobro": "incluido",
+      "valor": 0,
+      "aplica_a": [
+        "cajaluminosa"
+      ],
+      "por_defecto": true
+    },
+    {
+      "id": "panaflex_laminado",
+      "etiqueta": "Panaflex + laminado",
+      "grupo": "caras_caja",
+      "modo_cobro": "por_m2",
+      "valor": 30000,
+      "por_cara": true,
+      "aplica_a": [
+        "cajaluminosa"
+      ]
+    },
+    {
+      "id": "banner_sin_laminar",
+      "etiqueta": "Banner 13 oz sin laminar",
+      "grupo": "caras_caja",
+      "modo_cobro": "por_m2",
+      "valor": -10000,
+      "por_cara": true,
+      "aplica_a": [
+        "cajaluminosa"
+      ]
+    },
+    {
+      "id": "banner_laminado",
+      "etiqueta": "Banner 13 oz laminado",
+      "grupo": "caras_caja",
+      "modo_cobro": "por_m2",
+      "valor": 20000,
+      "por_cara": true,
+      "aplica_a": [
+        "cajaluminosa"
+      ]
+    },
+    {
+      "id": "acrilico_2d",
+      "etiqueta": "Acrílico base letras 2D",
+      "grupo": "caras_caja",
+      "modo_cobro": "pendiente",
+      "valor": null,
+      "aplica_a": [
+        "cajaluminosa"
+      ]
+    },
+    {
+      "id": "acrilico_3d",
+      "etiqueta": "Acrílico base letras 3D",
+      "grupo": "caras_caja",
+      "modo_cobro": "pendiente",
+      "valor": null,
+      "aplica_a": [
+        "cajaluminosa"
+      ]
+    },
+    {
+      "id": "tubo_led",
+      "etiqueta": "Tubo LED",
+      "grupo": "iluminacion_caja",
+      "modo_cobro": "incluido",
+      "valor": 0,
+      "aplica_a": [
+        "cajaluminosa"
+      ],
+      "por_defecto": true
+    },
+    {
+      "id": "led_directo",
+      "etiqueta": "LED de un color de alta intensidad (luz directa)",
+      "grupo": "iluminacion_caja",
+      "modo_cobro": "pendiente",
+      "valor": null,
+      "aplica_a": [
+        "cajaluminosa"
+      ]
+    },
+    {
+      "id": "luz_halo",
+      "etiqueta": "Luz indirecta efecto halo",
+      "grupo": "iluminacion_caja",
+      "modo_cobro": "pendiente",
+      "valor": null,
+      "aplica_a": [
+        "cajaluminosa"
+      ]
+    },
+    {
+      "id": "rgb",
+      "etiqueta": "RGB multicolor",
+      "grupo": "iluminacion_caja",
+      "modo_cobro": "pendiente",
+      "valor": null,
+      "aplica_a": [
+        "cajaluminosa"
+      ]
+    },
+    {
+      "id": "neon_flex",
+      "etiqueta": "Cinta LED neón flex",
+      "grupo": "iluminacion_caja",
+      "modo_cobro": "pendiente",
+      "valor": null,
+      "aplica_a": [
+        "cajaluminosa"
+      ]
+    },
+    {
+      "id": "sin_iluminacion_caja",
+      "etiqueta": "Sin iluminación",
+      "grupo": "iluminacion_caja",
+      "modo_cobro": "pendiente",
+      "valor": null,
+      "aplica_a": [
+        "cajaluminosa"
+      ]
+    },
+    {
+      "id": "forma_rectangular",
+      "etiqueta": "Cuadrado / rectangular",
+      "grupo": "forma_caja",
+      "modo_cobro": "incluido",
+      "valor": 0,
+      "aplica_a": [
+        "cajaluminosa"
+      ],
+      "por_defecto": true
+    },
+    {
+      "id": "forma_circular",
+      "etiqueta": "Circular",
+      "grupo": "forma_caja",
+      "modo_cobro": "pendiente",
+      "valor": null,
+      "aplica_a": [
+        "cajaluminosa"
+      ]
+    },
+    {
+      "id": "doble_cara_caja",
+      "etiqueta": "Aviso doble cara",
+      "grupo": "doble_cara",
+      "modo_cobro": "fijo",
+      "valor": 60000,
+      "aplica_a": [
+        "cajaluminosa"
+      ],
+      "visible_si": {
+        "campo": "modalidad",
+        "en": [
+          "cajaluminosa"
+        ]
+      },
+      "pendiente_si": {
+        "campo": "caras_caja",
+        "en": [
+          "banner_sin_laminar",
+          "banner_laminado"
+        ]
+      },
+      "nota": "Valor definido para panaflex. Si la cara es banner, queda pendiente hasta confirmar."
+    },
+    {
+      "id": "doble_cara_letras",
+      "etiqueta": "Aviso doble cara",
+      "grupo": "doble_cara",
+      "modo_cobro": "multiplicador",
+      "valor": 1.7,
+      "aplica_a": [
+        "letras3d"
+      ],
+      "visible_si": {
+        "campo": "modalidad",
+        "en": [
+          "letras3d"
+        ]
+      }
+    },
+    {
+      "id": "bastidor_letras",
+      "etiqueta": "Bastidor metálico",
+      "grupo": "estructura_letras",
+      "modo_cobro": "incluido",
+      "valor": 0,
+      "aplica_a": [
+        "letras3d"
+      ],
+      "por_defecto": true
+    },
+    {
+      "id": "caja_acrilica_letras",
+      "etiqueta": "Caja 100 % acrílica",
+      "grupo": "estructura_letras",
+      "modo_cobro": "fijo",
+      "valor": 200000,
+      "aplica_a": [
+        "letras3d"
+      ]
+    },
+    {
+      "id": "alucobond_letras",
+      "etiqueta": "Fondo de alucobond",
+      "grupo": "estructura_letras",
+      "modo_cobro": "fijo",
+      "valor": 200000,
+      "aplica_a": [
+        "letras3d"
+      ]
+    },
+    {
+      "id": "sin_base_letras",
+      "etiqueta": "Sin base (directo a la fachada)",
+      "grupo": "estructura_letras",
+      "modo_cobro": "pendiente",
+      "valor": null,
+      "aplica_a": [
+        "letras3d"
+      ]
+    },
+    {
+      "id": "opal_brillante",
+      "etiqueta": "Acrílico opal brillante",
+      "grupo": "frontal_letras",
+      "modo_cobro": "incluido",
+      "valor": 0,
+      "aplica_a": [
+        "letras3d"
+      ],
+      "por_defecto": true
+    },
+    {
+      "id": "opal_mate",
+      "etiqueta": "Acrílico opal mate",
+      "grupo": "frontal_letras",
+      "modo_cobro": "incluido",
+      "valor": 0,
+      "aplica_a": [
+        "letras3d"
+      ]
+    },
+    {
+      "id": "canto_termoformado",
+      "etiqueta": "Acrílico termoformado",
+      "grupo": "canto_letras",
+      "modo_cobro": "incluido",
+      "valor": 0,
+      "aplica_a": [
+        "letras3d"
+      ],
+      "por_defecto": true
+    }
+  ],
+  "textos": {
+    "diseno": "Diseño gráfico: no tiene precio automático. Se cotiza según la complejidad; lo puede hacer nuestro diseñador o traerlo otro diseñador.",
+    "instalacion": "La instalación se cotiza aparte: depende de la altura y la complejidad.",
+    "pendiente": "Requiere cotización con un asesor.",
+    "aviso": "Estos precios son de referencia: pueden variar y necesitan verificación por parte de un asesor antes de producir.",
+    "canto_otros": "Otros tipos de canto: por definir con un asesor."
+  }
+}

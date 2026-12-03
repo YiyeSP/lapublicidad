@@ -221,6 +221,13 @@ function lp_validate_precios( $arr ) {
 function lp_calcular( $in ) {
 	$precios = lp_get_precios();
 	$key     = isset( $in['producto'] ) ? sanitize_key( $in['producto'] ) : '';
+	$cfg     = function_exists( 'lp_get_cotizador_avisos' ) ? lp_get_cotizador_avisos() : array();
+	if ( function_exists( 'lp_aviso_modalidad' ) && function_exists( 'lp_calcular_avanzado' ) ) {
+		$modalidad = lp_aviso_modalidad( $cfg, $key );
+		if ( $modalidad && isset( $modalidad['motor'] ) && in_array( $modalidad['motor'], array( 'cajas_luz', 'letras_3d' ), true ) ) {
+			return lp_calcular_avanzado( $in, $cfg, $modalidad );
+		}
+	}
 	if ( ! isset( $precios[ $key ] ) ) {
 		return array( 'ok' => false, 'error' => 'Producto no válido.' );
 	}

@@ -168,6 +168,7 @@ function lp_page_precios() {
 		return;
 	}
 	$json = wp_json_encode( lp_get_precios(), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES );
+	$json_avisos = wp_json_encode( lp_get_cotizador_avisos(), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES );
 	$msg  = isset( $_GET['msg'] ) ? sanitize_key( wp_unslash( $_GET['msg'] ) ) : '';
 	$err  = isset( $_GET['err'] ) ? sanitize_text_field( wp_unslash( $_GET['err'] ) ) : '';
 	?>
@@ -175,6 +176,8 @@ function lp_page_precios() {
 		<h1>Tabla de precios del cotizador</h1>
 		<?php if ( 'ok' === $msg ) : ?><div class="notice notice-success"><p>Precios guardados.</p></div><?php endif; ?>
 		<?php if ( 'reset' === $msg ) : ?><div class="notice notice-success"><p>Se restauraron los precios iniciales.</p></div><?php endif; ?>
+		<?php if ( 'avisos_ok' === $msg ) : ?><div class="notice notice-success"><p>Configuración de avisos guardada.</p></div><?php endif; ?>
+		<?php if ( 'avisos_reset' === $msg ) : ?><div class="notice notice-success"><p>Se restauró la configuración inicial de avisos.</p></div><?php endif; ?>
 		<?php if ( 'err' === $msg ) : ?><div class="notice notice-error"><p><?php echo esc_html( $err ); ?></p></div><?php endif; ?>
 		<p>Edita los valores numéricos con cuidado (puedes cambiar tarifas por m², mínimos, límites en cm, medidas, materiales y acabados). Los precios se aplican al cotizador y al cálculo del servidor. Tipos de acabado: <code>unidad</code>, <code>m2</code> o <code>fijo</code>.</p>
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
@@ -187,6 +190,21 @@ function lp_page_precios() {
 			<input type="hidden" name="action" value="lp_reset_precios">
 			<?php wp_nonce_field( 'lp_reset_precios' ); ?>
 			<button type="submit" class="button">Restaurar precios iniciales</button>
+		</form>
+
+		<hr>
+		<h2>Cotizador de avisos luminosos y letras 3D</h2>
+		<p>Este JSON controla el orden del desplegable, los grupos, las opciones, los precios de cajas de luz y letras 3D y los textos. Si una opción todavía no tiene precio, déjala con <code>"modo_cobro": "pendiente"</code> y <code>"valor": null</code>: el cotizador dirá “Requiere cotización con un asesor” y no inventará una cifra. Antes de guardar se valida todo; si algo está mal, no se guarda nada y se muestra el error.</p>
+		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+			<input type="hidden" name="action" value="lp_save_cotizador_avisos">
+			<?php wp_nonce_field( 'lp_save_cotizador_avisos' ); ?>
+			<textarea name="cotizador_json" rows="30" class="large-text code" spellcheck="false"><?php echo esc_textarea( $json_avisos ); ?></textarea>
+			<p><button type="submit" class="button button-primary">Guardar configuración de avisos</button></p>
+		</form>
+		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" onsubmit="return confirm('¿Restaurar la configuración inicial de avisos?');">
+			<input type="hidden" name="action" value="lp_reset_cotizador_avisos">
+			<?php wp_nonce_field( 'lp_reset_cotizador_avisos' ); ?>
+			<button type="submit" class="button">Restaurar configuración inicial de avisos</button>
 		</form>
 	</div>
 	<?php
@@ -224,3 +242,40 @@ function lp_action_reset_precios() {
 	exit;
 }
 add_action( 'admin_post_lp_reset_precios', 'lp_action_reset_precios' );
+
+function lp_action_save_cotizador_avisos() {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_die( 'Sin permiso.' );
+	}
+	check_admin_referer( 'lp_save_cotizador_avisos' );
+	$raw = isset( $_POST['cotizador_json'] ) ? wp_unslash( $_POST['cotizador_json'] ) : '';
+	$arr = json_decode( $raw, true );
+	if ( ! is_array( $arr ) ) {
+		wp_safe_redirect( add_query_arg( array( 'page' => 'lp-precios', 'msg' => 'err', 'err' => rawurlencode( 'El texto no es un JSON válido (revisa comas, comillas y llaves).' ) ), admin_url( 'admin.php' ) ) );
+		exit;
+	}
+	$errores = lp_validar_cotizador_avisos( $arr );
+	if ( ! empty( $errores ) ) {
+		$texto = implode( ' ', array_slice( $errores, 0, 5 ) );
+		if ( count( $errores ) > 5 ) {
+			$texto .= ' (y ' . ( count( $errores ) - 5 ) . ' error(es) más).';
+		}
+		wp_safe_redirect( add_query_arg( array( 'page' => 'lp-precios', 'msg' => 'err', 'err' => rawurlencode( $texto ) ), admin_url( 'admin.php' ) ) );
+		exit;
+	}
+	update_option( 'lp_cotizador_avisos', $arr );
+	wp_safe_redirect( add_query_arg( array( 'page' => 'lp-precios', 'msg' => 'avisos_ok' ), admin_url( 'admin.php' ) ) );
+	exit;
+}
+add_action( 'admin_post_lp_save_cotizador_avisos', 'lp_action_save_cotizador_avisos' );
+
+function lp_action_reset_cotizador_avisos() {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_die( 'Sin permiso.' );
+	}
+	check_admin_referer( 'lp_reset_cotizador_avisos' );
+	delete_option( 'lp_cotizador_avisos' );
+	wp_safe_redirect( add_query_arg( array( 'page' => 'lp-precios', 'msg' => 'avisos_reset' ), admin_url( 'admin.php' ) ) );
+	exit;
+}
+add_action( 'admin_post_lp_reset_cotizador_avisos', 'lp_action_reset_cotizador_avisos' );

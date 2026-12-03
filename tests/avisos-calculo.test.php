@@ -1,0 +1,202 @@
+<?php
+/**
+ * Pruebas de cálculo de cajas de luz y letras 3D (casos 1 a 20 del documento).
+ * También revisa que los productos existentes sigan dando el mismo total.
+ *
+ * Ejecutar: php tests/avisos-calculo.test.php
+ */
+
+if (!defined('ABSPATH')) {
+    define('ABSPATH', __DIR__ . '/');
+}
+if (!defined('LP_DIR')) {
+    define('LP_DIR', dirname(__DIR__));
+}
+if (!function_exists('add_action')) { function add_action($hook, $cb, $prio = 10, $args = 1) {} }
+if (!function_exists('add_filter')) { function add_filter($hook, $cb, $prio = 10, $args = 1) {} }
+if (!function_exists('register_activation_hook')) { function register_activation_hook($file, $cb) {} }
+if (!function_exists('get_option')) { function get_option($name, $default = false) { return $default; } }
+if (!function_exists('sanitize_key')) { function sanitize_key($key) { return preg_replace('/[^a-z0-9_\-]/', '', strtolower((string) $key)); } }
+if (!function_exists('sanitize_text_field')) { function sanitize_text_field($str) { return trim(strip_tags((string) $str)); } }
+if (!function_exists('wp_unslash')) { function wp_unslash($value) { return $value; } }
+
+require_once LP_DIR . '/inc/quote.php';
+require_once LP_DIR . '/inc/avisos.php';
+
+$base_caja = array(
+    'estructura_caja' => 'marco_tubo_cuadrado',
+    'caras_caja'      => 'panaflex_sin_laminar',
+    'iluminacion_caja' => 'tubo_led',
+    'forma_caja'      => 'forma_rectangular',
+);
+$base_letras = array(
+    'estructura_letras' => 'bastidor_letras',
+    'frontal_letras'    => 'opal_brillante',
+    'canto_letras'      => 'canto_termoformado',
+);
+
+function lp_test_aviso_op($cambios = array()) {
+    global $base_caja;
+    return array_merge($base_caja, $cambios);
+}
+
+function lp_test_letras_op($cambios = array()) {
+    global $base_letras;
+    return array_merge($base_letras, $cambios);
+}
+
+$casos = array(
+    array(
+        'n' => '1. Caja 100×100 base',
+        'entrada' => array('producto' => 'cajaluminosa', 'ancho' => 100, 'alto' => 100, 'cantidad' => 1, 'opciones' => lp_test_aviso_op()),
+        'total' => 390000,
+    ),
+    array(
+        'n' => '2. Caja 100×100 + doble cara',
+        'entrada' => array('producto' => 'cajaluminosa', 'ancho' => 100, 'alto' => 100, 'cantidad' => 1, 'opciones' => lp_test_aviso_op(array('doble_cara' => true))),
+        'total' => 450000,
+    ),
+    array(
+        'n' => '3. Caja 100×100 + panaflex laminado',
+        'entrada' => array('producto' => 'cajaluminosa', 'ancho' => 100, 'alto' => 100, 'cantidad' => 1, 'opciones' => lp_test_aviso_op(array('caras_caja' => 'panaflex_laminado'))),
+        'total' => 420000,
+    ),
+    array(
+        'n' => '4. Caja 100×100 + banner sin laminar',
+        'entrada' => array('producto' => 'cajaluminosa', 'ancho' => 100, 'alto' => 100, 'cantidad' => 1, 'opciones' => lp_test_aviso_op(array('caras_caja' => 'banner_sin_laminar'))),
+        'total' => 380000,
+    ),
+    array(
+        'n' => '5. Letras 4 × 20 cm base',
+        'entrada' => array('producto' => 'letras3d', 'ancho' => 100, 'alto' => 100, 'cantidad' => 1, 'cantidad_letras' => 4, 'alto_letras_cm' => 20, 'opciones' => lp_test_letras_op()),
+        'total' => 500000,
+    ),
+    array(
+        'n' => '6. Letras + caja acrílica',
+        'entrada' => array('producto' => 'letras3d', 'ancho' => 100, 'alto' => 100, 'cantidad' => 1, 'cantidad_letras' => 4, 'alto_letras_cm' => 20, 'opciones' => lp_test_letras_op(array('estructura_letras' => 'caja_acrilica_letras'))),
+        'total' => 700000,
+    ),
+    array(
+        'n' => '7. Letras + alucobond',
+        'entrada' => array('producto' => 'letras3d', 'ancho' => 100, 'alto' => 100, 'cantidad' => 1, 'cantidad_letras' => 4, 'alto_letras_cm' => 20, 'opciones' => lp_test_letras_op(array('estructura_letras' => 'alucobond_letras'))),
+        'total' => 700000,
+    ),
+    array(
+        'n' => '8. Letras + doble cara',
+        'entrada' => array('producto' => 'letras3d', 'ancho' => 100, 'alto' => 100, 'cantidad' => 1, 'cantidad_letras' => 4, 'alto_letras_cm' => 20, 'opciones' => lp_test_letras_op(array('doble_cara' => true))),
+        'total' => 850000,
+    ),
+    array(
+        'n' => '9a. Pendón 80×200',
+        'entrada' => array('producto' => 'pendon', 'ancho' => 80, 'alto' => 200, 'cantidad' => 1, 'material' => 'frontlit13', 'acabados' => array()),
+        'total' => 56000,
+    ),
+    array(
+        'n' => '9b. Vinilo 100×100 ×4 con laminado',
+        'entrada' => array('producto' => 'vinilo', 'ancho' => 100, 'alto' => 100, 'cantidad' => 4, 'material' => 'mate', 'acabados' => array('laminado')),
+        'total' => 244000,
+    ),
+    array(
+        'n' => '9c. Pasacalle 500×100 con refuerzo',
+        'entrada' => array('producto' => 'pasacalle', 'ancho' => 500, 'alto' => 100, 'cantidad' => 1, 'material' => 'frontlit13', 'acabados' => array('refuerzo')),
+        'total' => 187000,
+    ),
+    array(
+        'n' => '10. Caja 100×100 con caja metálica pendiente',
+        'entrada' => array('producto' => 'cajaluminosa', 'ancho' => 100, 'alto' => 100, 'cantidad' => 1, 'opciones' => lp_test_aviso_op(array('estructura_caja' => 'caja_metalica'))),
+        'total' => null,
+    ),
+    array(
+        'n' => '11. Caja 50×50 (mínimo 0,5 m²)',
+        'entrada' => array('producto' => 'cajaluminosa', 'ancho' => 50, 'alto' => 50, 'cantidad' => 1, 'opciones' => lp_test_aviso_op()),
+        'total' => 195000,
+    ),
+    array(
+        'n' => '11b. Caja 50×50 + laminado (mínimo 0,5 m²)',
+        'entrada' => array('producto' => 'cajaluminosa', 'ancho' => 50, 'alto' => 50, 'cantidad' => 1, 'opciones' => lp_test_aviso_op(array('caras_caja' => 'panaflex_laminado'))),
+        'total' => 210000,
+    ),
+    array(
+        'n' => '12. Caja 200×100 base',
+        'entrada' => array('producto' => 'cajaluminosa', 'ancho' => 200, 'alto' => 100, 'cantidad' => 1, 'opciones' => lp_test_aviso_op()),
+        'total' => 780000,
+    ),
+    array(
+        'n' => '13. Caja 100×100 + banner laminado',
+        'entrada' => array('producto' => 'cajaluminosa', 'ancho' => 100, 'alto' => 100, 'cantidad' => 1, 'opciones' => lp_test_aviso_op(array('caras_caja' => 'banner_laminado'))),
+        'total' => 410000,
+    ),
+    array(
+        'n' => '14. Caja + panaflex laminado + doble cara',
+        'entrada' => array('producto' => 'cajaluminosa', 'ancho' => 100, 'alto' => 100, 'cantidad' => 1, 'opciones' => lp_test_aviso_op(array('caras_caja' => 'panaflex_laminado', 'doble_cara' => true))),
+        'total' => 510000,
+    ),
+    array(
+        'n' => '15. Letras + caja acrílica + doble cara',
+        'entrada' => array('producto' => 'letras3d', 'ancho' => 100, 'alto' => 100, 'cantidad' => 1, 'cantidad_letras' => 4, 'alto_letras_cm' => 20, 'opciones' => lp_test_letras_op(array('estructura_letras' => 'caja_acrilica_letras', 'doble_cara' => true))),
+        'total' => 1190000,
+    ),
+    array(
+        'n' => '16. Letras 4 × 30 cm (pendiente)',
+        'entrada' => array('producto' => 'letras3d', 'ancho' => 100, 'alto' => 100, 'cantidad' => 1, 'cantidad_letras' => 4, 'alto_letras_cm' => 30, 'opciones' => lp_test_letras_op()),
+        'total' => null,
+    ),
+    array(
+        'n' => '17. Caja + diseño gráfico',
+        'entrada' => array('producto' => 'cajaluminosa', 'ancho' => 100, 'alto' => 100, 'cantidad' => 1, 'diseno' => true, 'opciones' => lp_test_aviso_op()),
+        'total' => 390000,
+    ),
+    array(
+        'n' => '18. Caja + instalación',
+        'entrada' => array('producto' => 'cajaluminosa', 'ancho' => 100, 'alto' => 100, 'cantidad' => 1, 'opciones' => lp_test_aviso_op()),
+        'total' => 390000,
+    ),
+    array(
+        'n' => '19. Caja 100×100 ×2',
+        'entrada' => array('producto' => 'cajaluminosa', 'ancho' => 100, 'alto' => 100, 'cantidad' => 2, 'opciones' => lp_test_aviso_op()),
+        'total' => 780000,
+    ),
+    array(
+        'n' => '20. Letras + sin base (pendiente)',
+        'entrada' => array('producto' => 'letras3d', 'ancho' => 100, 'alto' => 100, 'cantidad' => 1, 'cantidad_letras' => 4, 'alto_letras_cm' => 20, 'opciones' => lp_test_letras_op(array('estructura_letras' => 'sin_base_letras'))),
+        'total' => null,
+    ),
+);
+
+$ok = 0;
+$fail = 0;
+foreach ($casos as $caso) {
+    $r = lp_calcular($caso['entrada']);
+    $total = isset($r['total']) ? $r['total'] : null;
+    $pendiente = !empty($r['requiere_cotizacion']);
+    if (null === $caso['total']) {
+        $paso = !empty($r['ok']) && $pendiente && null === $total;
+    } else {
+        $paso = !empty($r['ok']) && !$pendiente && $total === $caso['total'];
+    }
+    if ($paso) {
+        $ok++;
+        echo "OK   {$caso['n']} = " . (null === $total ? 'pendiente' : '$' . number_format($total, 0, ',', '.')) . "\n";
+    } else {
+        $fail++;
+        echo "FAIL {$caso['n']}\n";
+        echo '     esperado: ' . (null === $caso['total'] ? 'pendiente' : $caso['total']) . "\n";
+        echo '     obtenido: ' . (null === $total ? 'pendiente' : $total) . "\n";
+        if (!empty($r['error'])) echo '     error: ' . $r['error'] . "\n";
+        if (!empty($r['motivos_pendiente'])) echo '     motivos: ' . implode(', ', $r['motivos_pendiente']) . "\n";
+    }
+}
+
+/* El aviso de diseño solo aparece si se marca. */
+$r = lp_calcular(array('producto' => 'cajaluminosa', 'ancho' => 100, 'alto' => 100, 'cantidad' => 1, 'diseno' => true, 'opciones' => lp_test_aviso_op()));
+$tiene_diseno = !empty($r['avisos']) && false !== strpos(implode(' ', $r['avisos']), 'Diseño gráfico');
+echo $tiene_diseno ? "OK   17b. Aviso de diseño presente\n" : "FAIL 17b. Falta el aviso de diseño\n";
+$tiene_diseno ? $ok++ : $fail++;
+
+$r = lp_calcular(array('producto' => 'cajaluminosa', 'ancho' => 100, 'alto' => 100, 'cantidad' => 1, 'opciones' => lp_test_aviso_op()));
+$sin_diseno = empty($r['avisos']) || false === strpos(implode(' ', $r['avisos']), 'Diseño gráfico');
+echo $sin_diseno ? "OK   17c. Sin diseño no aparece el aviso\n" : "FAIL 17c. Aparece diseño sin marcarlo\n";
+$sin_diseno ? $ok++ : $fail++;
+
+echo "\nResultado: {$ok} OK, {$fail} FAIL\n";
+exit($fail ? 1 : 0);
