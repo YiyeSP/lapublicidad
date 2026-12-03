@@ -46,9 +46,13 @@
 4. **Casos de control:**
    - Pendón 80×200 cm = **56.000**
    - Pendón 30×30 = **35.000** (mínimo)
-   - Vinilo 100×100 ×4 con laminado = **244.000**
+   - Caja de luz 100×100 con base = **390.000**
+   - Caja de luz 100×100 con doble cara = **450.000**
+   - Letras 3D (4 letras de 20 cm) = **500.000**
+   - Vinilo 100×100 ×4 con laminado mate o brillante = **244.000** (nunca suma los dos laminados)
    - Pasacalle 500×100 con refuerzo = **187.000**
    - Stickers ×2 = **90.000**
+   - Caja metálica, letras de 30 cm o canto sin definir = **“A cotizar”**, sin cifra inventada.
 5. Completar nombre y WhatsApp válido (10 dígitos, inicia por 3), enviar.
 6. **Esperado:** se guarda la cotización, aparece resumen, número de cotización y botón para WhatsApp.
 
@@ -86,6 +90,9 @@
 3. **Esperado:** las tablas cargan; se ven cotizaciones y descuentos guardados.
 4. Cambiar un precio (si se prueba), guardar y verificar en cotizador.
 5. **Esperado:** el cálculo del frontend y el del servidor coinciden.
+6. Abrir una cotización guardada y revisar **“Desglose del cálculo”**.
+7. **Esperado:** se ven los conceptos y los avisos. Si la cotización requiere asesor, el total dice **“A cotizar”** y el detalle explica los motivos.
+8. Descargar el CSV y revisar que incluya la columna **detalle**.
 
 ## 11. Elementor (widgets)
 1. Editar una página con Elementor.
@@ -97,8 +104,35 @@
 ## 12. Responsive y consola
 1. Probar en 360px, 768px, 1024px y escritorio.
 2. **Esperado:** sin desbordes horizontales, menú móvil funcional, cotizador usable.
-3. Abrir consola del navegador.
-4. **Esperado:** sin errores JS críticos en carga y uso normal.
+3. Revisar el cotizador en **1440 px** y **390 px** con cajas, letras 3D, vinilo y una opción pendiente.
+4. **Esperado:** el resumen no se sale de la pantalla, las opciones largas se parten en varias líneas y el total sigue visible.
+5. Abrir consola del navegador.
+6. **Esperado:** sin errores JS críticos en carga y uso normal.
+
+## 13. Pruebas automáticas
+Ejecutar desde la carpeta del tema:
+
+```bash
+node tests/avisos-calculo.test.js
+php tests/avisos-calculo.test.php
+node tests/avisos.test.js
+php tests/avisos.test.php
+node tests/precios.test.js
+php tests/precios.test.php
+```
+
+Resultados esperados al cierre del cotizador de avisos:
+
+| Prueba | Resultado |
+|---|---|
+| Cálculo de avisos en JavaScript | 29 OK |
+| Cálculo de avisos en PHP | 30 OK |
+| Configuración de avisos en JavaScript | 245 OK |
+| Configuración de avisos en PHP | 17 OK |
+| Precios existentes en JavaScript | 7 OK |
+| Precios existentes en PHP | 7 OK |
+
+Antes de cada commit también deben pasar `php -l` en los archivos PHP y `node --check` en los JavaScript.
 
 ---
 
