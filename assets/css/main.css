@@ -269,7 +269,12 @@ a.lap-card:hover .lap-card__media img { transform: scale(1.05); }
 .lap-select select:hover { border-color: rgba(160,249,0,.6); }
 .lap-select select:focus { border-color: var(--lp-green); outline: none; box-shadow: 0 0 0 3px rgba(160,249,0,.2); }
 .lap-select select option { background: var(--lp-surface); color: #fff; }
-.lap-avanzado { display: grid; gap: 20px; }
+.lap-panel--collapsible>.lap-panel__toggle{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.lap-panel--collapsible>.lap-panel__toggle h3{margin:0}
+.lap-panel__caret{font-size:1.1rem;color:var(--lp-lima);transition:transform .2s ease;line-height:1}
+.lap-panel__toggle[aria-expanded="false"] .lap-panel__caret{transform:rotate(-90deg)}
+.lap-avanzado { display: grid; gap: 20px; margin-top:12px; }
+.lap-avanzado[hidden]{display:none}
 .lap-aviso-grupo { display: grid; gap: 10px; }
 .lap-aviso-titulo { margin: 0; font-size: 14px; font-weight: 700; color: rgba(255,255,255,.9); }
 .lap-aviso-campos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }

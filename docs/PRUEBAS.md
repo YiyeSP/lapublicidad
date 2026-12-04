@@ -51,7 +51,8 @@
    - Letras 3D (4 letras de 20 cm) = **500.000**
    - Vinilo 100×100 ×4 con laminado mate o brillante = **244.000** (nunca suma los dos laminados)
    - Pasacalle 500×100 con refuerzo = **187.000**
-   - Stickers ×2 = **90.000**
+   - Stickers de 3 cm ×2 = **90.000**; tamaños de 4 a 10 cm = **“A cotizar”**, sin cifra inventada.
+   - Caja de luz 100×100 + diseño gráfico = **440.000** (diseño fijo de $50.000).
    - Caja metálica, letras de 30 cm o canto sin definir = **“A cotizar”**, sin cifra inventada.
 5. Completar nombre y WhatsApp válido (10 dígitos, inicia por 3), enviar.
 6. **Esperado:** se guarda la cotización, aparece resumen, número de cotización y botón para WhatsApp.

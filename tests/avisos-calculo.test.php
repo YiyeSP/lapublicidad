@@ -144,7 +144,7 @@ $casos = array(
     array(
         'n' => '17. Caja + diseño gráfico',
         'entrada' => array('producto' => 'cajaluminosa', 'ancho' => 100, 'alto' => 100, 'cantidad' => 1, 'diseno' => true, 'opciones' => lp_test_aviso_op()),
-        'total' => 390000,
+        'total' => 440000,
     ),
     array(
         'n' => '18. Caja + instalación',
@@ -187,16 +187,19 @@ foreach ($casos as $caso) {
     }
 }
 
-/* El aviso de diseño solo aparece si se marca. */
+/* El diseño gráfico de avisos en acrílico tiene valor fijo de $50.000. */
 $r = lp_calcular(array('producto' => 'cajaluminosa', 'ancho' => 100, 'alto' => 100, 'cantidad' => 1, 'diseno' => true, 'opciones' => lp_test_aviso_op()));
-$tiene_diseno = !empty($r['avisos']) && false !== strpos(implode(' ', $r['avisos']), 'Diseño gráfico');
-echo $tiene_diseno ? "OK   17b. Aviso de diseño presente\n" : "FAIL 17b. Falta el aviso de diseño\n";
-$tiene_diseno ? $ok++ : $fail++;
+$tiene_linea = false;
+foreach (($r['lineas'] ?? array()) as $l) { if ('diseno' === ($l['id'] ?? '')) { $tiene_linea = 50000 === (int) $l['valor']; } }
+$sin_aviso_diseno = empty($r['avisos']) || false === strpos(implode(' ', $r['avisos']), 'se cotiza según la complejidad');
+echo ($tiene_linea && $sin_aviso_diseno) ? "OK   17b. Diseño gráfico suma $50.000\n" : "FAIL 17b. Diseño gráfico no suma $50.000\n";
+($tiene_linea && $sin_aviso_diseno) ? $ok++ : $fail++;
 
 $r = lp_calcular(array('producto' => 'cajaluminosa', 'ancho' => 100, 'alto' => 100, 'cantidad' => 1, 'opciones' => lp_test_aviso_op()));
-$sin_diseno = empty($r['avisos']) || false === strpos(implode(' ', $r['avisos']), 'Diseño gráfico');
-echo $sin_diseno ? "OK   17c. Sin diseño no aparece el aviso\n" : "FAIL 17c. Aparece diseño sin marcarlo\n";
-$sin_diseno ? $ok++ : $fail++;
+$tiene_linea = false;
+foreach (($r['lineas'] ?? array()) as $l) { if ('diseno' === ($l['id'] ?? '')) { $tiene_linea = true; } }
+echo !$tiene_linea ? "OK   17c. Sin diseño no se cobra\n" : "FAIL 17c. Se cobró diseño sin marcarlo\n";
+!$tiene_linea ? $ok++ : $fail++;
 
 $r = lp_calcular(array('producto' => 'letras3d', 'cantidad' => 1, 'cantidad_letras' => 4, 'alto_letras_cm' => 20, 'opciones' => lp_test_letras_op()));
 $letras_sin_medidas = !empty($r['ok']) && 500000 === (isset($r['total']) ? $r['total'] : null) && '' === $r['medidas'] && 0 === $r['area'];

@@ -222,7 +222,16 @@ function lp_sc_cotizador() {
 					<p class="lap-hint" data-role="limites"></p>
 				</div>
 			</section>
-			<section class="lap-panel" data-step="avanzado" hidden><h3><span>3.</span> Opciones del aviso</h3><div class="lap-avanzado" data-role="avanzado"></div></section>
+			<section class="lap-panel" data-step="tamano" hidden><h3><span>2.</span> Tamaño del sticker</h3>
+				<div class="lap-select"><label for="lap-tamano">Elige el tamaño</label><select id="lap-tamano" data-role="tamano"></select></div>
+			</section>
+			<section class="lap-panel lap-panel--collapsible" data-step="avanzado" hidden>
+				<button type="button" class="lap-panel__toggle" data-role="avanzado-toggle" aria-expanded="false">
+					<h3><span>3.</span> Opciones del aviso</h3>
+					<span class="lap-panel__caret" aria-hidden="true">▾</span>
+				</button>
+				<div class="lap-avanzado" data-role="avanzado" hidden></div>
+			</section>
 			<section class="lap-panel" data-step="material"><h3><span>3.</span> Material</h3><div class="lap-opts" data-role="materiales"></div></section>
 			<section class="lap-panel" data-step="diseno"><h3><span>4.</span> Diseño gráfico</h3>
 				<label class="lap-switch"><input type="checkbox" data-role="diseno"><span class="lap-switch__ui" aria-hidden="true"></span><span data-role="diseno-texto">Incluir diseño gráfico</span></label>
@@ -235,7 +244,7 @@ function lp_sc_cotizador() {
 
 		<aside class="lap-cot__summary">
 			<div class="lap-panel lap-panel--sticky">
-				<h3>Tu cotización</h3>
+				<h3>Cotización</h3>
 				<dl class="lap-sum" data-role="resumen"></dl>
 				<ul class="lap-sum__avisos" data-role="avisos" hidden></ul>
 				<p class="lap-error" data-role="error" role="alert" hidden></p>

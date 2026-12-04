@@ -54,7 +54,17 @@ function lp_default_precios() {
 			'nombre'      => 'Stickers troquelados (para emprendedores)',
 			'tipo'        => 'paquete',
 			'precio'      => 45000,
-			'descripcion' => 'Paquete de 500 unidades de 3×3 cm con corte de contorno',
+			'descripcion' => 'Stickers troquelados con corte de contorno. Tamaños: 3, 4, 5, 6, 7, 8, 9 y 10 cm. En 1 m² caben aprox. 500 unidades de 3 cm; en los demás tamaños baja la cantidad por la separación de 7 mm entre stickers.',
+			'tamanos'     => array(
+				array( 'id' => '3', 'nombre' => '3 cm (500 unidades aprox. por m²)', 'precio' => 45000, 'unidades' => 500 ),
+				array( 'id' => '4', 'nombre' => '4 cm', 'requiere_cotizacion' => true ),
+				array( 'id' => '5', 'nombre' => '5 cm', 'requiere_cotizacion' => true ),
+				array( 'id' => '6', 'nombre' => '6 cm', 'requiere_cotizacion' => true ),
+				array( 'id' => '7', 'nombre' => '7 cm', 'requiere_cotizacion' => true ),
+				array( 'id' => '8', 'nombre' => '8 cm', 'requiere_cotizacion' => true ),
+				array( 'id' => '9', 'nombre' => '9 cm', 'requiere_cotizacion' => true ),
+				array( 'id' => '10', 'nombre' => '10 cm', 'requiere_cotizacion' => true ),
+			),
 		),
 		'pasacalle'    => array(
 			'nombre'          => 'Pasacalle',
@@ -320,11 +330,51 @@ function lp_calcular( $in ) {
 	}
 
 	if ( isset( $p['tipo'] ) && 'paquete' === $p['tipo'] ) {
-		$t = (int) round( $p['precio'] * $cant );
+		$tam_id = isset( $in['tamano'] ) ? sanitize_text_field( $in['tamano'] ) : '';
+		$tam    = null;
+		if ( ! empty( $p['tamanos'] ) ) {
+			foreach ( $p['tamanos'] as $x ) {
+				if ( isset( $x['id'] ) && (string) $x['id'] === (string) $tam_id ) {
+					$tam = $x;
+				}
+			}
+			if ( ! $tam ) {
+				$tam = $p['tamanos'][0];
+			}
+			if ( ! empty( $tam['requiere_cotizacion'] ) ) {
+				return array(
+					'ok'                  => true,
+					'requiere_cotizacion' => true,
+					'pendiente'           => true,
+					'producto'            => $p['nombre'],
+					'medidas'             => isset( $tam['nombre'] ) ? $tam['nombre'] : '',
+					'material'            => '',
+					'diseno'              => false,
+					'area'                => 0,
+					'cantidad'            => $cant,
+					'impresion'           => 0,
+					'minimo_aplicado'     => false,
+					'pct_vol'             => 0,
+					'desc_vol'            => 0,
+					'acabados'            => 0,
+					'acabados_det'        => array(),
+					'lineas'              => array(),
+					'total'               => null,
+					'avisos'              => array( 'Este tamaño de sticker requiere cotización con un asesor.' ),
+					'motivos_pendientes'  => array( 'Precio por definir para ' . ( isset( $tam['nombre'] ) ? $tam['nombre'] : 'este tamaño' ) . '.' ),
+				);
+			}
+		}
+		$precio_unit = ( $tam && isset( $tam['precio'] ) ) ? $tam['precio'] : $p['precio'];
+		$medidas     = isset( $p['descripcion'] ) ? $p['descripcion'] : '';
+		if ( $tam ) {
+			$medidas = ( isset( $tam['nombre'] ) ? $tam['nombre'] : '' ) . ' - Paquete de ' . ( isset( $tam['unidades'] ) ? (int) $tam['unidades'] : 500 ) . ' unidades';
+		}
+		$t = (int) round( $precio_unit * $cant );
 		return array(
 			'ok'              => true,
 			'producto'        => $p['nombre'],
-			'medidas'         => isset( $p['descripcion'] ) ? $p['descripcion'] : '',
+			'medidas'         => $medidas,
 			'material'        => '',
 			'diseno'          => false,
 			'area'            => 0,

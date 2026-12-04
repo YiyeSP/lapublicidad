@@ -40,7 +40,17 @@
       "nombre": "Stickers troquelados (para emprendedores)",
       "tipo": "paquete",
       "precio": 45000,
-      "descripcion": "Paquete de 500 unidades de 3×3 cm con corte de contorno"
+      "descripcion": "Stickers troquelados con corte de contorno. Tamaños: 3, 4, 5, 6, 7, 8, 9 y 10 cm. En 1 m² caben aprox. 500 unidades de 3 cm; en los demás tamaños baja la cantidad por la separación de 7 mm entre stickers.",
+      "tamanos": [
+        { "id": "3", "nombre": "3 cm (500 unidades aprox. por m²)", "precio": 45000, "unidades": 500 },
+        { "id": "4", "nombre": "4 cm", "requiere_cotizacion": true },
+        { "id": "5", "nombre": "5 cm", "requiere_cotizacion": true },
+        { "id": "6", "nombre": "6 cm", "requiere_cotizacion": true },
+        { "id": "7", "nombre": "7 cm", "requiere_cotizacion": true },
+        { "id": "8", "nombre": "8 cm", "requiere_cotizacion": true },
+        { "id": "9", "nombre": "9 cm", "requiere_cotizacion": true },
+        { "id": "10", "nombre": "10 cm", "requiere_cotizacion": true }
+      ]
     },
     "pasacalle": {
       "nombre": "Pasacalle",
@@ -96,10 +106,22 @@
       "total": 187000
     },
     {
-      "nombre": "Stickers ×2 = 90000",
+      "nombre": "Stickers 3 cm ×2 = 90000",
       "producto": "stickers",
-      "entrada": { "cantidad": 2 },
+      "entrada": { "cantidad": 2, "tamano": "3" },
       "total": 90000
+    },
+    {
+      "nombre": "Stickers 5 cm = pendiente de cotización",
+      "producto": "stickers",
+      "entrada": { "cantidad": 1, "tamano": "5" },
+      "total": null
+    },
+    {
+      "nombre": "Stickers sin tamaño usa 3 cm = 45000",
+      "producto": "stickers",
+      "entrada": { "cantidad": 1 },
+      "total": 45000
     }
   ]
 }

@@ -310,15 +310,21 @@
       lineas.push(linea(a.opcion.etiqueta, a.opcion.modo_cobro, a.cantidad, a.unitario));
     }
 
-    var subtotal = 0;
-    for (i = 0; i < lineas.length; i++) { subtotal += Number(lineas[i].valor); }
-
     var avisos = [];
     var diseno = inp.diseno === true || inp.diseno === 1 || inp.diseno === '1';
     if (diseno) {
-      avisos.push(texto(cfg, 'diseno', 'Diseño gráfico: se cotiza aparte.'));
+      lineas.push({
+        id: 'diseno',
+        concepto: 'Diseño gráfico',
+        cantidad: 1,
+        unitario: 50000,
+        valor: 50000
+      });
     }
     avisos.push(texto(cfg, 'instalacion', 'La instalación se cotiza aparte.'));
+
+    var subtotal = 0;
+    for (i = 0; i < lineas.length; i++) { subtotal += Number(lineas[i].valor); }
 
     var total = null;
     if (!pendiente) {

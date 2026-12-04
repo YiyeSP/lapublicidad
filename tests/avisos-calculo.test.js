@@ -61,7 +61,7 @@ const casos = [
   ['14. Caja + panaflex laminado + doble cara', caja({ caras_caja: 'panaflex_laminado', doble_cara: true }), 510000],
   ['15. Letras + caja acrílica + doble cara', letras({ estructura_letras: 'caja_acrilica_letras', doble_cara: true }), 1190000],
   ['16. Letras 4 × 30 cm (pendiente)', letras({}, { alto_letras_cm: 30 }), null],
-  ['17. Caja + diseño gráfico', Object.assign(caja(), { diseno: true }), 390000],
+  ['17. Caja + diseño gráfico', Object.assign(caja(), { diseno: true }), 440000],
   ['18. Caja + instalación', caja(), 390000],
   ['19. Caja 100×100 ×2', Object.assign(caja(), { cantidad: 2 }), 780000],
   ['20. Letras + sin base (pendiente)', letras({ estructura_letras: 'sin_base_letras' }), null],
@@ -90,11 +90,11 @@ for (const [nombre, entrada, esperado] of casos) {
   }
 }
 
-/* Avisos informativos de diseño e instalación. */
+/* Diseño gráfico: valor fijo $50.000 para avisos en acrílico. */
 const rConDiseno = calc.calcular(Object.assign(caja(), { diseno: true }), cfg, modalidad('cajaluminosa'));
-revisar('Aviso de diseño presente', rConDiseno.avisos.some((a) => a.indexOf('Diseño gráfico') !== -1), JSON.stringify(rConDiseno.avisos));
+revisar('Diseño gráfico suma $50.000', rConDiseno.lineas.some((l) => l.id === 'diseno' && l.valor === 50000), JSON.stringify(rConDiseno.lineas));
 const rSinDiseno = calc.calcular(caja(), cfg, modalidad('cajaluminosa'));
-revisar('Sin diseño no aparece el aviso', !rSinDiseno.avisos.some((a) => a.indexOf('Diseño gráfico') !== -1), JSON.stringify(rSinDiseno.avisos));
+revisar('Sin diseño no se cobra', !rSinDiseno.lineas.some((l) => l.id === 'diseno'), JSON.stringify(rSinDiseno.lineas));
 revisar('Aviso de instalación siempre presente', rSinDiseno.avisos.some((a) => a.toLowerCase().indexOf('instalación') !== -1), JSON.stringify(rSinDiseno.avisos));
 
 /* Desglose coherente. */

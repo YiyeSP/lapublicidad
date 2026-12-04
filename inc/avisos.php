@@ -429,16 +429,22 @@ function lp_calcular_avanzado( $in, $cfg, $modalidad ) {
 		$lineas[] = lp_aviso_linea( $a['opcion']['etiqueta'], $a['opcion']['modo_cobro'], $a['cantidad'], $a['unitario'] );
 	}
 
+	$avisos = array();
+	if ( ! empty( $in['diseno'] ) ) {
+		$lineas[] = array(
+			'id'       => 'diseno',
+			'concepto' => 'Diseño gráfico',
+			'cantidad' => 1,
+			'unitario' => 50000,
+			'valor'    => 50000,
+		);
+	}
+	$avisos[] = lp_cotizador_avisos_texto( 'instalacion', 'La instalación se cotiza aparte.' );
+
 	$subtotal = 0;
 	foreach ( $lineas as $l ) {
 		$subtotal += (int) $l['valor'];
 	}
-
-	$avisos = array();
-	if ( ! empty( $in['diseno'] ) ) {
-		$avisos[] = lp_cotizador_avisos_texto( 'diseno', 'Diseño gráfico: se cotiza aparte.' );
-	}
-	$avisos[] = lp_cotizador_avisos_texto( 'instalacion', 'La instalación se cotiza aparte.' );
 
 	$total = null;
 	if ( ! $pendiente ) {

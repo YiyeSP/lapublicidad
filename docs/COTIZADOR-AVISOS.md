@@ -10,7 +10,7 @@
 >
 > - El desplegable de modalidades **reemplaza** la rejilla de botones. Todos los productos siguen disponibles.
 > - Se **reutilizan** las claves `cajaluminosa` y `letras3d`. No se crean productos duplicados.
-> - Diseño gráfico e instalación aparecen como **líneas informativas** en el resumen. No suman automáticamente.
+> - Diseño gráfico suma **$50.000 fijos** en avisos en acrílico (cajas de luz y letras 3D). La instalación sigue como **línea informativa** y no suma automáticamente.
 > - Se aprueban los supuestos **a a m**, con un solo cambio: el **mínimo facturable es 0,5 m²**, no 1 m².
 > - El mínimo de 0,5 m² se aplica a la base y a los cobros por m² (laminado y banner). No aplica al doble cara fijo.
 
@@ -511,7 +511,7 @@ Este es el JSON inicial propuesto. Se puede editar desde el panel. Los valores `
     }
   ],
   "textos": {
-    "diseno": "Diseño gráfico: no tiene precio automático. Se cotiza según la complejidad; lo puede hacer nuestro diseñador o traerlo otro diseñador.",
+    "diseno": "Diseño gráfico: valor fijo de $50.000 para avisos en acrílico.",
     "instalacion": "La instalación se cotiza aparte: depende de la altura y la complejidad.",
     "pendiente": "Requiere cotización con un asesor.",
     "aviso": "Estos precios son de referencia: pueden variar y necesitan verificación por parte de un asesor antes de producir.",
@@ -569,7 +569,7 @@ Este es el JSON inicial propuesto. Se puede editar desde el panel. Los valores `
 | Campo | Dónde aparece |
 |---|---|
 | `aviso` | Junto al total, en el resumen, en el PDF y en el mensaje de WhatsApp. Es el texto obligatorio. |
-| `diseno` | En el resumen cuando el cliente marca “Diseño gráfico”. No suma dinero. |
+| `diseno` | Etiqueta del cobro fijo de diseño gráfico en avisos en acrílico. |
 | `instalacion` | En el resumen y en el PDF. No suma dinero. |
 | `pendiente` | Cuando una opción no tiene precio definido. |
 | `canto_otros` | Nota debajo del canto de las letras 3D. |
@@ -774,7 +774,7 @@ Estos son los casos que deben pasar en Node y en PHP. Los casos 1 a 10 (incluido
 | 14 | Caja de luz | 100×100, panaflex laminado + doble cara | **$510.000** (si el laminado se cobra por cara) o **$480.000** (si se cobra una vez) | Supuesto b. |
 | 15 | Letras 3D | 4 letras de 20 cm + caja acrílica + doble cara | **$1.190.000** (si el multiplicador va sobre todo) | Supuesto c. |
 | 16 | Letras 3D | 4 letras de 30 cm | **Sin cifra: pendiente** | Escalón no definido. |
-| 17 | Caja de luz | 100×100 + diseño gráfico marcado | **$390.000 + aviso “se cotiza aparte”** | Diseño no suma automático. |
+| 17 | Caja de luz | 100×100 + diseño gráfico marcado | **$440.000** | Diseño suma $50.000 fijos. |
 | 18 | Caja de luz | 100×100 + instalación | **$390.000 + aviso “se cotiza aparte”** | Instalación no suma automático. |
 | 19 | Caja de luz | 100×100, cantidad 2 | **$780.000** | La cantidad multiplica el trabajo. |
 | 20 | Letras 3D | 4 letras de 20 cm + sin base (pendiente) | **Sin cifra: pendiente** | Mezcla de opción definida y pendiente. |
@@ -919,7 +919,7 @@ Aprobado: el ancho y alto totales sirven para validar y mostrar el aviso, pero *
 Aprobado: el doble cara de cajas ($60.000), la caja acrílica ($200.000) y el alucobond ($200.000) se cobran por cada trabajo. Si la cantidad es 2, se cobran dos veces.
 
 **(h) Diseño e instalación.**  
-Aprobado: no suman automáticamente. El diseño es un sí/no que agrega una línea informativa al resumen. La instalación es una línea informativa fija. Ninguno bloquea el total.
+Actualizado: el diseño gráfico suma **$50.000 fijos** en avisos en acrílico (cajas de luz y letras 3D). La instalación sigue como línea informativa fija y no suma. Ninguno bloquea el total.
 
 **(i) Doble cara con banner.**  
 El valor de $60.000 está definido para “impresión de panaflex”. Aprobado: si la cara es banner, la doble cara queda pendiente hasta que definas el valor.

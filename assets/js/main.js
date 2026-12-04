@@ -46,8 +46,22 @@
         mensaje: 'Este producto requiere revisión técnica. Solicita una cotización personalizada.' };
     }
     if (p.tipo === 'paquete') {
-      var t = Math.round(p.precio * cant);
-      return { ok: true, producto: p.nombre, medidas: p.descripcion || '', material: '', diseno: false, area: 0, cantidad: cant,
+      var tam = null;
+      if (p.tamanos && p.tamanos.length) {
+        p.tamanos.forEach(function (x) { if (x.id === s.tamano) { tam = x; } });
+        if (!tam) { tam = p.tamanos[0]; }
+      }
+      if (tam && tam.requiere_cotizacion) {
+        return { ok: true, requiere_cotizacion: true, pendiente: true, producto: p.nombre,
+          medidas: tam.nombre || '', material: '', diseno: false, area: 0, cantidad: cant,
+          impresion: 0, minimoAplicado: false, pct: 0, descVol: 0, acabados: 0, acabadosDet: [], total: null,
+          lineas: [], avisos: ['Este tamaño de sticker requiere cotización con un asesor.'],
+          motivos_pendiente: ['Precio por definir para ' + (tam.nombre || 'este tamaño') + '.'] };
+      }
+      var precioUnit = tam && tam.precio ? tam.precio : p.precio;
+      var t = Math.round(precioUnit * cant);
+      var medidasP = tam ? (tam.nombre + ' - Paquete de ' + (tam.unidades || 500) + ' unidades') : (p.descripcion || '');
+      return { ok: true, producto: p.nombre, medidas: medidasP, material: '', diseno: false, area: 0, cantidad: cant,
         impresion: t, minimoAplicado: false, pct: 0, descVol: 0, acabados: 0, acabadosDet: [], total: t };
     }
     var w = parseFloat(s.ancho), h = parseFloat(s.alto);
@@ -229,16 +243,28 @@
     var q = function (r) { return $('[data-role="' + r + '"]', root); };
     var secs = {
       medidas: $('[data-step="medidas"]', root), avanzado: $('[data-step="avanzado"]', root),
+      tamano: $('[data-step="tamano"]', root),
       material: $('[data-step="material"]', root),
       diseno: $('[data-step="diseno"]', root), acabados: $('[data-step="acabados"]', root)
     };
     var productos = ordenProductos();
     var S = {
       key: productos[0] || keys[0], medida: 0, custom: false, ancho: '', alto: '',
-      material: '', diseno: false, acabados: [], acabadosMetros: {}, cantidad: 1,
+      material: '', diseno: false, acabados: [], acabadosMetros: {}, cantidad: 1, tamano: '',
       tab: 'rapida', opciones: {}, campos: {}, doble: false
     };
     var last = null;
+
+    var avToggle = q('avanzado-toggle');
+    if (avToggle) {
+      avToggle.addEventListener('click', function () {
+        var box = q('avanzado');
+        if (!box) { return; }
+        var abierto = avToggle.getAttribute('aria-expanded') === 'true';
+        avToggle.setAttribute('aria-expanded', abierto ? 'false' : 'true');
+        box.hidden = abierto;
+      });
+    }
 
     function prod() { return precios[S.key]; }
     function modDe(k) { return (Motor && avisosCfg) ? Motor.modalidad(avisosCfg, k) : null; }
@@ -321,7 +347,7 @@
     function select(k) {
       if (!precios[k]) { return; }
       S.key = k; S.medida = 0; S.custom = false; S.ancho = ''; S.alto = ''; S.diseno = false;
-      S.acabados = []; S.acabadosMetros = {}; S.cantidad = 1;
+      S.acabados = []; S.acabadosMetros = {}; S.cantidad = 1; S.tamano = '';
       var p = precios[k];
       S.material = p.materiales ? p.materiales[0].id : '';
       if (esAvanzado(k)) {
@@ -429,9 +455,32 @@
       var soloLetras = !!(advanced && mod && mod.motor === 'letras_3d');
       secs.medidas.hidden = pack || rev || soloLetras;
       secs.avanzado.hidden = !advanced;
+      var avToggle = q('avanzado-toggle');
+      var avBox = q('avanzado');
+      if (avToggle && avBox) {
+        avToggle.setAttribute('aria-expanded', 'false');
+        avBox.hidden = true;
+      }
       secs.material.hidden = advanced || pack || rev || !p.materiales || !p.materiales.length;
       secs.diseno.hidden = pack || rev || (!advanced && !p.diseno && !p.diseno_incluido);
       secs.acabados.hidden = advanced || pack || rev || !p.acabados || !p.acabados.length;
+
+      // tamaño (stickers)
+      var tieneTamanos = !!(p.tamanos && p.tamanos.length);
+      secs.tamano.hidden = !tieneTamanos;
+      if (tieneTamanos) {
+        var st = q('tamano');
+        st.textContent = '';
+        var elegido = false;
+        p.tamanos.forEach(function (x) {
+          var op = el('option');
+          op.value = x.id;
+          op.textContent = x.nombre;
+          if (x.id === S.tamano) { op.selected = true; elegido = true; }
+          st.appendChild(op);
+        });
+        if (!elegido) { S.tamano = p.tamanos[0].id; st.value = S.tamano; }
+      }
       if (rev) { q('nota').textContent = 'Este producto requiere revisión técnica. Solicita una cotización personalizada.'; }
 
       // medidas
@@ -495,7 +544,7 @@
         dis.disabled = advanced ? false : !p.diseno;
       }
       if (advanced) {
-        dtxt.textContent = 'Incluir diseño gráfico (se cotiza según la complejidad)';
+        dtxt.textContent = 'Incluir diseño gráfico (+$50.000 COP)';
       } else if (p.diseno_incluido) {
         dtxt.textContent = 'Diseño gráfico incluido en el precio';
       } else if (p.diseno) {
@@ -630,6 +679,28 @@
         return;
       }
 
+      if (r.requiere_cotizacion && !r.avanzado) {
+        row('Producto', r.producto);
+        if (r.medidas) { row('Tamaño', r.medidas); }
+        row('Cantidad', String(r.cantidad));
+        if (avs && r.avisos && r.avisos.length) {
+          r.avisos.forEach(function (t) { avs.appendChild(el('li', '', t)); });
+          avs.hidden = false;
+        }
+        var msgP = textoPendiente();
+        if (r.motivos_pendiente && r.motivos_pendiente.length) {
+          msgP += ' (' + r.motivos_pendiente.join(', ') + ')';
+        }
+        err.textContent = msgP;
+        err.hidden = false;
+        q('total').textContent = 'A cotizar';
+        q('total-ref').textContent = 'Valor por confirmar';
+        q('nota').textContent = avisoTexto() + (LPD.vigencia ? ' Vigencia: ' + LPD.vigencia + '.' : '');
+        var ebP = q('enviar');
+        if (ebP) { ebP.textContent = 'Solicitar cotización con un asesor'; }
+        return;
+      }
+
       if (r.avanzado) {
         row('Producto', r.producto);
         if (r.medidas) { row('Medidas', r.medidas); }
@@ -696,6 +767,7 @@
     q('ancho').addEventListener('input', function () { S.ancho = this.value; update(); });
     q('alto').addEventListener('input', function () { S.alto = this.value; update(); });
     q('diseno').addEventListener('change', function () { S.diseno = this.checked; update(); });
+    q('tamano').addEventListener('change', function () { S.tamano = this.value; update(); });
     var qty = q('cantidad');
     qty.addEventListener('input', function () { S.cantidad = parseInt(this.value, 10) || 1; update(); });
     q('menos').addEventListener('click', function () { S.cantidad = Math.max(1, (parseInt(qty.value, 10) || 1) - 1); qty.value = S.cantidad; update(); });
@@ -748,6 +820,7 @@
         data.diseno = S.diseno ? '1' : '';
         data.acabados = S.acabados;
         data.acabados_metros = S.acabadosMetros;
+        if (S.tamano) { data.tamano = S.tamano; }
       }
       var btn = q('enviar');
       btn.disabled = true;
@@ -816,7 +889,7 @@
         tr('Impresión', money(last.impresion) + ' COP');
         if (last.pct) { tr('Descuento por volumen', '-' + last.pct + ' %'); }
         last.acabadosDet.forEach(function (a) { tr(a.nombre, money(a.valor) + ' COP'); });
-        tr('TOTAL', money(last.total) + ' COP');
+        tr('TOTAL', (last.requiere_cotizacion || last.total === null) ? 'Requiere cotización con un asesor' : money(last.total) + ' COP');
       }
       tr('Aviso', avisoTexto());
       d.appendChild(t);
