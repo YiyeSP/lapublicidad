@@ -434,6 +434,11 @@ a.lap-card:hover .lap-card__media img { transform: scale(1.05); }
 .lap-footer__list { display: grid; gap: 8px; font-size: 14px; color: var(--lp-soft); }
 .lap-footer__list a { text-decoration: none; }
 .lap-footer__list a:hover { color: var(--lp-green); }
+.lap-footer__contact { gap: 10px; }
+.lap-footer__contact li { display: flex; align-items: flex-start; gap: 10px; }
+.lap-footer__contact a { overflow-wrap: anywhere; }
+.lap-footer__icon { flex: 0 0 auto; display: inline-flex; width: 18px; height: 18px; margin-top: 2px; color: var(--lp-green); }
+.lap-footer__icon svg { width: 100%; height: 100%; }
 .lap-footer__bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-top: 40px; padding-block: 20px; border-top: 1px solid rgba(255,255,255,.08); font-size: 13px; color: var(--lp-soft); }
 .lap-wa-float {
   position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 900;
