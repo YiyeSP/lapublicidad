@@ -11,6 +11,36 @@ if ( ! defined( 'ABSPATH' ) ) {
 		<div class="lap-footer__brand">
 			<div class="lap-logo"><?php echo lp_logo(); // phpcs:ignore WordPress.Security.EscapeOutput ?></div>
 			<p>Soluciones de impresión digital y publicidad exterior para empresas y emprendedores de Putumayo.</p>
+			<?php
+			$lp_redes = array(
+				'facebook'  => array(
+					'nombre' => 'Facebook',
+					'svg'    => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M14 21v-8h3l.5-3H14V8.2c0-.9.3-1.7 1.8-1.7H18V3.8c-.3 0-1.5-.1-2.8-.1-2.8 0-4.7 1.7-4.7 4.8V10H7.5v3h3v8"/></svg>',
+				),
+				'instagram' => array(
+					'nombre' => 'Instagram',
+					'svg'    => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none"/></svg>',
+				),
+				'tiktok'    => array(
+					'nombre' => 'TikTok',
+					'svg'    => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M15 3v12"/><circle cx="11" cy="15" r="4"/><path d="M15 3c.5 2.7 2 4.2 4.8 4.5"/></svg>',
+				),
+			);
+			?>
+			<div class="lap-footer__social">
+				<?php foreach ( $lp_redes as $lp_clave => $lp_red ) : ?>
+					<?php $lp_url = lp_opt( $lp_clave ); ?>
+					<?php if ( '' !== $lp_url ) : ?>
+						<a class="lap-footer__social-link" href="<?php echo esc_url( $lp_url ); ?>" target="_blank" rel="noopener" aria-label="<?php echo esc_attr( $lp_red['nombre'] ); ?>">
+							<?php echo $lp_red['svg']; // phpcs:ignore WordPress.Security.EscapeOutput ?>
+						</a>
+					<?php else : ?>
+						<span class="lap-footer__social-link" aria-hidden="true">
+							<?php echo $lp_red['svg']; // phpcs:ignore WordPress.Security.EscapeOutput ?>
+						</span>
+					<?php endif; ?>
+				<?php endforeach; ?>
+			</div>
 		</div>
 		<div>
 			<h2 class="lap-footer__title">Navegación</h2>

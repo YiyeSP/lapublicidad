@@ -14,6 +14,9 @@ function lp_defaults() {
 		'correo'    => 'info@lapublicidad.co',
 		'direccion' => 'Mocoa, Putumayo, Colombia',
 		'vigencia'  => '2027',
+		'facebook'  => '',
+		'instagram' => '',
+		'tiktok'    => '',
 	);
 }
 
@@ -136,14 +139,18 @@ function lp_customize( $wp_customize ) {
 		'correo'    => 'Correo electrónico',
 		'direccion' => 'Ubicación',
 		'vigencia'  => 'Año de vigencia de los precios (ej. 2027)',
+		'facebook'  => 'Facebook (enlace completo, ej. https://www.facebook.com/tu-pagina)',
+		'instagram' => 'Instagram (enlace completo)',
+		'tiktok'    => 'TikTok (enlace completo)',
 	);
 	$defaults = lp_defaults();
+	$url_keys = array( 'facebook', 'instagram', 'tiktok' );
 	foreach ( $fields as $key => $label ) {
 		$wp_customize->add_setting(
 			'lp_' . $key,
 			array(
 				'default'           => $defaults[ $key ],
-				'sanitize_callback' => 'sanitize_text_field',
+				'sanitize_callback' => in_array( $key, $url_keys, true ) ? 'esc_url_raw' : 'sanitize_text_field',
 			)
 		);
 		$wp_customize->add_control(

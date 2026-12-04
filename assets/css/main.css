@@ -430,6 +430,10 @@ a.lap-card:hover .lap-card__media img { transform: scale(1.05); }
 .lap-footer__grid { display: grid; gap: 32px; }
 @media (min-width: 768px) { .lap-footer__grid { grid-template-columns: 2fr 1fr 1.4fr; } }
 .lap-footer__brand p { max-width: 22rem; color: var(--lp-soft); font-size: 14px; }
+.lap-footer__social { display: flex; gap: 10px; margin-top: 18px; }
+.lap-footer__social-link { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border: 1px solid rgba(160,249,0,.35); border-radius: 50%; color: var(--lp-green); transition: background .2s ease, color .2s ease, border-color .2s ease; }
+.lap-footer__social-link svg { width: 19px; height: 19px; }
+a.lap-footer__social-link:hover { background: var(--lp-green); border-color: var(--lp-green); color: var(--lp-surface); }
 .lap-footer__title { font: 700 14px var(--lp-display); margin-bottom: 12px; }
 .lap-footer__list { display: grid; gap: 8px; font-size: 14px; color: var(--lp-soft); }
 .lap-footer__list a { text-decoration: none; }
