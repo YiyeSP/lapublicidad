@@ -51,7 +51,7 @@
    - Letras 3D (4 letras de 20 cm) = **500.000**
    - Vinilo 100×100 ×4 con laminado mate o brillante = **244.000** (nunca suma los dos laminados)
    - Pasacalle 500×100 con refuerzo = **187.000**
-   - Stickers de 3 cm ×2 = **90.000**; tamaños de 4 a 10 cm = **“A cotizar”**, sin cifra inventada.
+   - Stickers 3 cm ×2 = **90.000**; 5 cm ×1 = **45.000**; 10 cm ×1 = **45.000** (el precio por m² no cambia, cambian las unidades por m²).
    - Caja de luz 100×100 + diseño gráfico = **440.000** (diseño fijo de $50.000).
    - Caja metálica, letras de 30 cm o canto sin definir = **“A cotizar”**, sin cifra inventada.
 5. Completar nombre y WhatsApp válido (10 dígitos, inicia por 3), enviar.

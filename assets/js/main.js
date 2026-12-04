@@ -60,7 +60,7 @@
       }
       var precioUnit = tam && tam.precio ? tam.precio : p.precio;
       var t = Math.round(precioUnit * cant);
-      var medidasP = tam ? (tam.nombre + ' - Paquete de ' + (tam.unidades || 500) + ' unidades') : (p.descripcion || '');
+      var medidasP = tam ? (tam.nombre || '') : (p.descripcion || '');
       return { ok: true, producto: p.nombre, medidas: medidasP, material: '', diseno: false, area: 0, cantidad: cant,
         impresion: t, minimoAplicado: false, pct: 0, descVol: 0, acabados: 0, acabadosDet: [], total: t };
     }

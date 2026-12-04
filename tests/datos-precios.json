@@ -40,16 +40,16 @@
       "nombre": "Stickers troquelados (para emprendedores)",
       "tipo": "paquete",
       "precio": 45000,
-      "descripcion": "Stickers troquelados con corte de contorno. Tamaños: 3, 4, 5, 6, 7, 8, 9 y 10 cm. En 1 m² caben aprox. 500 unidades de 3 cm; en los demás tamaños baja la cantidad por la separación de 7 mm entre stickers.",
+      "descripcion": "Stickers troquelados en vinilo adhesivo. El precio del metro cuadrado no cambia; solo cambian las unidades que caben por m² según el tamaño (separación de 7 mm).",
       "tamanos": [
         { "id": "3", "nombre": "3 cm (500 unidades aprox. por m²)", "precio": 45000, "unidades": 500 },
-        { "id": "4", "nombre": "4 cm", "requiere_cotizacion": true },
-        { "id": "5", "nombre": "5 cm", "requiere_cotizacion": true },
-        { "id": "6", "nombre": "6 cm", "requiere_cotizacion": true },
-        { "id": "7", "nombre": "7 cm", "requiere_cotizacion": true },
-        { "id": "8", "nombre": "8 cm", "requiere_cotizacion": true },
-        { "id": "9", "nombre": "9 cm", "requiere_cotizacion": true },
-        { "id": "10", "nombre": "10 cm", "requiere_cotizacion": true }
+        { "id": "4", "nombre": "4 cm (300 unidades aprox. por m²)", "precio": 45000, "unidades": 300 },
+        { "id": "5", "nombre": "5 cm (205 unidades aprox. por m²)", "precio": 45000, "unidades": 205 },
+        { "id": "6", "nombre": "6 cm (150 unidades aprox. por m²)", "precio": 45000, "unidades": 150 },
+        { "id": "7", "nombre": "7 cm (115 unidades aprox. por m²)", "precio": 45000, "unidades": 115 },
+        { "id": "8", "nombre": "8 cm (90 unidades aprox. por m²)", "precio": 45000, "unidades": 90 },
+        { "id": "9", "nombre": "9 cm (73 unidades aprox. por m²)", "precio": 45000, "unidades": 73 },
+        { "id": "10", "nombre": "10 cm (60 unidades aprox. por m²)", "precio": 45000, "unidades": 60 }
       ]
     },
     "pasacalle": {
@@ -112,10 +112,16 @@
       "total": 90000
     },
     {
-      "nombre": "Stickers 5 cm = pendiente de cotización",
+      "nombre": "Stickers 5 cm = 45000 (mismo precio por m²)",
       "producto": "stickers",
       "entrada": { "cantidad": 1, "tamano": "5" },
-      "total": null
+      "total": 45000
+    },
+    {
+      "nombre": "Stickers 10 cm = 45000 (mismo precio por m²)",
+      "producto": "stickers",
+      "entrada": { "cantidad": 1, "tamano": "10" },
+      "total": 45000
     },
     {
       "nombre": "Stickers sin tamaño usa 3 cm = 45000",

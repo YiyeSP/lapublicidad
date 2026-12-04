@@ -54,16 +54,16 @@ function lp_default_precios() {
 			'nombre'      => 'Stickers troquelados (para emprendedores)',
 			'tipo'        => 'paquete',
 			'precio'      => 45000,
-			'descripcion' => 'Stickers troquelados con corte de contorno. Tamaños: 3, 4, 5, 6, 7, 8, 9 y 10 cm. En 1 m² caben aprox. 500 unidades de 3 cm; en los demás tamaños baja la cantidad por la separación de 7 mm entre stickers.',
+			'descripcion' => 'Stickers troquelados en vinilo adhesivo. El precio del metro cuadrado no cambia; solo cambian las unidades que caben por m² según el tamaño (separación de 7 mm).',
 			'tamanos'     => array(
 				array( 'id' => '3', 'nombre' => '3 cm (500 unidades aprox. por m²)', 'precio' => 45000, 'unidades' => 500 ),
-				array( 'id' => '4', 'nombre' => '4 cm', 'requiere_cotizacion' => true ),
-				array( 'id' => '5', 'nombre' => '5 cm', 'requiere_cotizacion' => true ),
-				array( 'id' => '6', 'nombre' => '6 cm', 'requiere_cotizacion' => true ),
-				array( 'id' => '7', 'nombre' => '7 cm', 'requiere_cotizacion' => true ),
-				array( 'id' => '8', 'nombre' => '8 cm', 'requiere_cotizacion' => true ),
-				array( 'id' => '9', 'nombre' => '9 cm', 'requiere_cotizacion' => true ),
-				array( 'id' => '10', 'nombre' => '10 cm', 'requiere_cotizacion' => true ),
+				array( 'id' => '4', 'nombre' => '4 cm (300 unidades aprox. por m²)', 'precio' => 45000, 'unidades' => 300 ),
+				array( 'id' => '5', 'nombre' => '5 cm (205 unidades aprox. por m²)', 'precio' => 45000, 'unidades' => 205 ),
+				array( 'id' => '6', 'nombre' => '6 cm (150 unidades aprox. por m²)', 'precio' => 45000, 'unidades' => 150 ),
+				array( 'id' => '7', 'nombre' => '7 cm (115 unidades aprox. por m²)', 'precio' => 45000, 'unidades' => 115 ),
+				array( 'id' => '8', 'nombre' => '8 cm (90 unidades aprox. por m²)', 'precio' => 45000, 'unidades' => 90 ),
+				array( 'id' => '9', 'nombre' => '9 cm (73 unidades aprox. por m²)', 'precio' => 45000, 'unidades' => 73 ),
+				array( 'id' => '10', 'nombre' => '10 cm (60 unidades aprox. por m²)', 'precio' => 45000, 'unidades' => 60 ),
 			),
 		),
 		'pasacalle'    => array(
@@ -368,7 +368,7 @@ function lp_calcular( $in ) {
 		$precio_unit = ( $tam && isset( $tam['precio'] ) ) ? $tam['precio'] : $p['precio'];
 		$medidas     = isset( $p['descripcion'] ) ? $p['descripcion'] : '';
 		if ( $tam ) {
-			$medidas = ( isset( $tam['nombre'] ) ? $tam['nombre'] : '' ) . ' - Paquete de ' . ( isset( $tam['unidades'] ) ? (int) $tam['unidades'] : 500 ) . ' unidades';
+			$medidas = isset( $tam['nombre'] ) ? $tam['nombre'] : '';
 		}
 		$t = (int) round( $precio_unit * $cant );
 		return array(
