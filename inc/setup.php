@@ -14,7 +14,7 @@ function lp_defaults() {
 		'correo'    => 'info@lapublicidad.co',
 		'direccion' => 'Mocoa, Putumayo, Colombia',
 		'vigencia'  => '2027',
-		'facebook'  => '',
+		'facebook'  => 'https://www.facebook.com/profile.php?id=100064862719385',
 		'instagram' => '',
 		'tiktok'    => 'https://www.tiktok.com/@r.draw77',
 	);
