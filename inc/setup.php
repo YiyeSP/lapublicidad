@@ -16,7 +16,7 @@ function lp_defaults() {
 		'vigencia'  => '2027',
 		'facebook'  => '',
 		'instagram' => '',
-		'tiktok'    => '',
+		'tiktok'    => 'https://www.tiktok.com/@r.draw77',
 	);
 }
 
