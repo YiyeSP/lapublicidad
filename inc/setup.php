@@ -15,7 +15,7 @@ function lp_defaults() {
 		'direccion' => 'Mocoa, Putumayo, Colombia',
 		'vigencia'  => '2027',
 		'facebook'  => 'https://www.facebook.com/share/r/1A7sfrhqAS/',
-		'instagram' => '',
+		'instagram' => 'https://www.instagram.com/yiyesolarte/',
 		'tiktok'    => 'https://www.tiktok.com/@r.draw77',
 	);
 }
